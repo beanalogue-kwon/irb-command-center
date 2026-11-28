@@ -207,6 +207,49 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
 .skc-typing i:nth-child(2){animation-delay:.15s}
 .skc-typing i:nth-child(3){animation-delay:.3s}
 @keyframes skb{0%,60%,100%{opacity:.3}30%{opacity:1}}
+/* v4: 수료증 · 지속심의 */
+.crt{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.crt:first-child{border-top:none;padding-top:2px}
+.crt-main{flex:1;min-width:0}
+.crt-name{font-size:13px;font-weight:750;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crt-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;font-size:10.5px;color:var(--muted)}
+.crt-note{font-size:11.5px;color:var(--muted);margin-top:4px;word-break:break-word}
+.crcard{padding:13px 14px 6px}
+.crrow{padding:8px 0;border-top:1px solid var(--line)}
+.crrow:first-of-type{border-top:none}
+.cr-top{display:flex;gap:7px;align-items:center}
+.cr-due{font-size:11px;color:var(--muted)}
+.cr-bar{height:5px;border-radius:999px;background:var(--bg-soft);border:1px solid var(--line);margin:6px 0 4px;overflow:hidden}
+.cr-bar i{display:block;height:100%;background:var(--ok)}
+.cr-bar i.warm{background:var(--warn)}
+.cr-bar i.hot{background:var(--danger)}
+.cr-meta{font-size:10.5px;color:var(--muted)}
+.warnbox.hot{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.1)}
+.am-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.am-title{font-size:15px;font-weight:800;text-align:center;letter-spacing:3px;margin:2px 0 8px;color:#111}
+.am-proj{font-size:11.5px;margin-bottom:7px;color:#111}
+.am-tbl{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+.am-tbl th{border:1px solid #333;background:#f2f2f2;color:#111;font-size:10.5px;padding:4px;font-weight:800}
+.am-tbl td{border:1px solid #333;color:#111;font-size:10.5px;padding:4px 5px;vertical-align:top;line-height:1.5;word-break:break-word}
+.am-note{font-size:9.5px;background:#fafafa}
+.am-red{color:#c00000}
+.am-blue{color:#1d4ed8}
+.am-ph{color:#999}
+.am-lb{font-size:9.5px;color:#333}
+.am-red-t{color:#c00000;font-weight:700}
+.am-blue-t{color:#1d4ed8;font-weight:700}
+.scan-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.scan-head b{font-size:13px}
+.scan-sub{font-size:11px;color:var(--muted)}
+.scan-ok{border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.1);border-radius:12px;padding:12px;font-size:12.5px;color:var(--txt)}
+.scan-item{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:9px 11px;margin-bottom:7px;background:var(--card-hi)}
+.scan-item.danger{border-left-color:var(--danger)}
+.scan-item.warn{border-left-color:var(--warn)}
+.scan-item.info{border-left-color:var(--muted)}
+.scan-t{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.scan-rule{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.scan-d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.scan-e{font-size:10.5px;color:var(--muted);margin-top:3px;word-break:break-all}
 @media (max-width:380px){ .kvgrid{grid-template-columns:1fr} .two{grid-template-columns:1fr} }
 </style>
 </head>
@@ -254,6 +297,9 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
   <nav class="tabs" id="tabs">
     <button type="button" class="tabbtn on" data-tab="dash">📊 대시보드</button>
     <button type="button" class="tabbtn" data-tab="hist">📋 심의/보완 이력</button>
+    <button type="button" class="tabbtn" data-tab="cert">🎓 수료증</button>
+    <button type="button" class="tabbtn" data-tab="amend">📝 변경대비표</button>
+    <button type="button" class="tabbtn" data-tab="scan">🔍 모순 스캔</button>
     <button type="button" class="tabbtn hidden" data-tab="admin" id="tabAdmin">🔐 권한 관리</button>
   </nav>
 
@@ -272,12 +318,70 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
       <button type="button" class="btn primary hidden" id="btnNew">＋ 새 연구</button>
     </div>
     <div class="fchips" id="fchips"></div>
+    <div id="dashAlerts"></div>
     <div id="list"></div>
   </section>
 
   <section id="tab-hist" class="hidden">
     <div class="fchips" id="hfchips"></div>
     <div id="histList"></div>
+  </section>
+
+
+  <section id="tab-cert" class="hidden">
+    <div class="card">
+      <div class="sec-head"><h2>🎓 교육 수료증</h2><span class="count" id="certCount">0</span><div class="grow"></div>
+        <button type="button" class="btn primary hidden" id="btnAddCert">＋ 수료증</button></div>
+      <div class="fchips" id="certFilters"></div>
+      <div id="certList"></div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h2>기준</h2></div>
+      <div class="empty" style="padding-top:0">만료까지 30일 이내는 <b>만료임박</b>, 지난 것은 <b>만료</b>로 표시합니다. IRB 제출 세트에는 연구진 전원의 유효한 수료증이 필요하며, 만료일을 비워 두면 <b>만료일 미기재</b>로 경고합니다.</div>
+    </div>
+  </section>
+
+  <section id="tab-amend" class="hidden">
+    <div class="card">
+      <div class="sec-head"><h2>📝 변경대비표 생성기</h2><div class="grow"></div>
+        <button type="button" class="btn tiny ghost" id="btnAmendSample">예시</button>
+        <button type="button" class="btn tiny ghost" id="btnAmendClear">초기화</button></div>
+      <div class="empty" style="padding-top:0"><b>1.변경대비표.hwp</b> 양식과 같은 3단 비교표입니다. 변경 전은 붉은색, 변경 후에서 <b>새로 넣은 문장</b>은 <b>{+ … +}</b>로 감싸면 푸르게 표시됩니다. 입력은 이 브라우저 안에서만 처리되고 서버로 보내지 않습니다.</div>
+      <div class="field"><label>연구제목</label><input type="text" id="amTitle" placeholder="신청서·승인통지서의 정확한 표기"></div>
+      <div class="two">
+        <div class="field"><label>개정 대상 문서</label><input type="text" id="amDoc" placeholder="예: 연구계획서 Ver 1.1"></div>
+        <div class="field"><label>표기 (선택)</label><input type="text" id="amNote" placeholder="예: 2026.11.30 개정"></div>
+      </div>
+    </div>
+    <div id="amBlocks"></div>
+    <div class="st-actions" style="margin:0 0 12px"><button type="button" class="btn" id="btnAmendAdd">＋ 변경 항목 추가</button></div>
+    <div class="card">
+      <div class="sec-head"><h2>미리보기</h2><div class="grow"></div>
+        <button type="button" class="btn tiny" id="btnAmendCopy">표 복사</button>
+        <button type="button" class="btn tiny" id="btnAmendDocx">DOCX</button>
+        <button type="button" class="btn tiny ghost" id="btnAmendHtml">HTML</button></div>
+      <div class="am-wrap" id="amPreview"></div>
+      <div class="empty" style="padding-bottom:0">한글에 붙여넣을 때는 <b>표 복사</b> → 한글에서 <b>Ctrl+V</b>. 서식이 필요하면 <b>DOCX</b>를 내려받아 열어 주세요(색 구분 유지).</div>
+    </div>
+  </section>
+
+  <section id="tab-scan" class="hidden">
+    <div class="card">
+      <div class="sec-head"><h2>🔍 문서 모순 스캔</h2><span class="badge sm gray">규칙 기반 · 비용 0원</span></div>
+      <div class="empty" style="padding-top:0">문서 텍스트를 붙여넣고 스캔하면 연락처 혼용·이메일·연구기간·연구비 합계·취약 피험자·동의 방식·대상자 수·수료증을 즉시 대조합니다. 브라우저 안에서만 계산하고 서버로 보내지 않습니다.</div>
+      <div class="two">
+        <div class="field"><label>문서 종류</label><select id="scanKind">
+          <option value="public">대상자 노출 문서 (광고·ICF)</option>
+          <option value="internal">내부 행정 문서 (신청서·명단)</option>
+          <option value="any" selected>공통</option></select></div>
+        <div class="field"><label>과제 (선택)</label><select id="scanStudy"></select></div>
+      </div>
+      <div class="field"><label>문서 텍스트</label><textarea id="scanText" style="min-height:150px" placeholder="문서에서 복사한 텍스트를 붙여넣으세요."></textarea></div>
+      <div class="st-actions"><button type="button" class="btn primary" id="btnScanText">1초 스캔</button>
+        <button type="button" class="btn ghost" id="btnScanClear">지우기</button><span class="grow"></span>
+        <button type="button" class="btn" id="btnScanStudies">등록 과제 전체 스캔</button></div>
+      <div id="scanOut" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <section id="tab-admin" class="hidden">
@@ -339,6 +443,11 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
     <div class="two">
       <div class="field"><label>승인 만료일</label><input type="date" id="sExpiry"></div>
       <div class="field"><label>다음 정기보고</label><input type="date" id="sReport"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>지속심의 예정일</label><input type="date" id="sCrDue">
+        <div class="hint">비우면 승인 만료일, 그것도 없으면 승인일+1년으로 계산합니다.</div></div>
+      <div class="field"><label>참여 연구진 (쉼표)</label><input type="text" id="sResearchers" placeholder="예: 홍길동, 김연구"></div>
     </div>
     <div class="field"><label>드라이브 폴더 URL</label><input type="text" id="sDrive"></div>
     <div class="field"><label>NotebookLM URL</label><input type="text" id="sNb"></div>
@@ -423,6 +532,28 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
   </div>
 </div>
 
+
+<!-- 모달: 수료증 -->
+<div class="modal" id="modalCert">
+  <div class="backdrop" data-close="7"></div>
+  <div class="sheet">
+    <h3 id="certTitle">수료증 등록</h3>
+    <div class="sub" id="certSub">Certificates 탭에 저장됩니다.</div>
+    <div class="two">
+      <div class="field"><label>연구자 이름 *</label><input type="text" id="cName" list="certNameList" spellcheck="false"><datalist id="certNameList"></datalist></div>
+      <div class="field"><label>교육명 *</label><input type="text" id="cEdu" list="certEduList" spellcheck="false"><datalist id="certEduList"></datalist></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>이수일</label><input type="date" id="cDone"></div>
+      <div class="field"><label>만료일</label><input type="date" id="cExpiry"></div>
+    </div>
+    <div class="field"><label>발급기관</label><input type="text" id="cIssuer" placeholder="예: 동의대학교부속한방병원 IRB"></div>
+    <div class="field"><label>메모</label><input type="text" id="cNotes"></div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn" id="btnCertCancel" style="flex:1">취소</button>
+      <button type="button" class="btn primary" id="btnCertSave" style="flex:2">저장</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -443,7 +574,10 @@ var S = {
   modalStatusId: null,
   modalUserId: null,
   editStudies: [],
-  resetUserId: null
+  resetUserId: null,
+  certFilter: '',
+  certModalId: null,
+  scanDone: false
 };
 var KEY = 'irb_token_v2';
 
@@ -651,11 +785,15 @@ function renderAll() {
   $('brandSub').textContent = 'IRB_Master_DB · ' + parts.join(' · ');
   renderChips();
   renderFilter();
+  renderDashAlerts();
   renderList();
   renderNotice();
   renderHist();
+  renderCerts();
   renderUsers();
   renderTabs();
+  fillScanStudies();
+  if (!$('amPreview').innerHTML) { amNorm(); amRenderBlocks(); amRenderPreview(); }
 }
 
 function renderTabs() {
@@ -666,6 +804,9 @@ function renderTabs() {
   }
   $('tab-dash').classList.toggle('hidden', S.tab !== 'dash');
   $('tab-hist').classList.toggle('hidden', S.tab !== 'hist');
+  $('tab-cert').classList.toggle('hidden', S.tab !== 'cert');
+  $('tab-amend').classList.toggle('hidden', S.tab !== 'amend');
+  $('tab-scan').classList.toggle('hidden', S.tab !== 'scan');
   $('tab-admin').classList.toggle('hidden', S.tab !== 'admin' || !(S.boot && S.boot.can && S.boot.can.admin));
 }
 
@@ -702,6 +843,13 @@ function chipsModel(boot) {
       html: dlabel(d) + ' · ' + esc(s.nearest.study_id + ' ' + s.nearest.label + ' ' + md(s.nearest.date))
     });
   }
+  var cs = s.certs || {};
+  if (cs.expired) out.push({ cls: ' warn', html: '🎓 수료증 만료 <b>' + cs.expired + '</b>' });
+  else if (cs.soon) out.push({ cls: ' warn', html: '🎓 수료증 임박 <b>' + cs.soon + '</b>' });
+  var cr = s.cr || {};
+  if (cr.overdue) out.push({ cls: ' warn hot', html: '⏳ 지속심의 지남 <b>' + cr.overdue + '</b>' });
+  else if (cr.d30) out.push({ cls: ' dday hot', html: '⏳ 지속심의 D-30 <b>' + cr.d30 + '</b>' });
+  else if (cr.nearest) out.push({ cls: ' dday' + (cr.nearest.days <= 60 ? ' warm' : ''), html: '⏳ 지속심의 ' + esc(cr.nearest.label) + ' · ' + esc(md(cr.nearest.due)) });
   return out;
 }
 function renderChips() {
@@ -748,6 +896,7 @@ function cardHtml(s) {
   var meta = [];
   if (s.next) meta.push('<span class="pill due' + dueCls(nd) + '">' + esc(s.next.label) + ' ' + dlabel(nd) + ' · ' + md(s.next.date) + '</span>');
   if (s.open_actions) meta.push('<span class="pill open">미완료 보완 ' + s.open_actions + '</span>');
+  if (s.cr && s.cr.days !== null && s.cr.days !== undefined) meta.push('<span class="pill due' + crCls(s.cr) + '">⏳ 지속심의 ' + esc(s.cr.label) + ' · ' + md(s.cr.due) + '</span>');
   if (s.budget) meta.push('<span class="pill">' + esc(manOf(s.budget) || s.budget) + '</span>');
   if (s.target_n) meta.push('<span class="pill">대상 ' + esc(s.target_n) + '명</span>');
   if (s.updated_at) meta.push('<span class="pill">수정 ' + md(s.updated_at) + '</span>');
@@ -768,6 +917,8 @@ function cardHtml(s) {
         kv('연구비', wonOf(s.budget)) + kv('대상자 수', s.target_n) +
         kv('승인일', s.approval_date) + kv('승인 만료', s.expiry_date) +
         kv('정기보고', s.next_report_date) + kv('버전', s.version) +
+        kv('지속심의 예정', s.cr && s.cr.due ? (s.cr.due + ' (' + s.cr.basis + ')') : '') +
+        kv('참여 연구진', s.researchers) +
       '</div>' +
       noteHtml('메모', s.notes) +
       (s.notebooklm_url ? '<div class="note"><span class="nl">NotebookLM</span><div class="nt"><a href="' + esc(s.notebooklm_url) + '" target="_blank" rel="noopener">노트북 열기 ↗</a></div></div>' : '') +
@@ -932,6 +1083,8 @@ function openStudy(id) {
   $('sApproval').value = s ? (s.approval_date || '') : '';
   $('sExpiry').value = s ? (s.expiry_date || '') : '';
   $('sReport').value = s ? (s.next_report_date || '') : '';
+  $('sCrDue').value = s ? (s.cr_due_date || '') : '';
+  $('sResearchers').value = s ? (s.researchers || '') : '';
   $('sDrive').value = s ? s.drive_folder_url : '';
   $('sNb').value = s ? (s.notebooklm_url || '') : '';
   $('sNotes').value = s ? (s.notes || '') : '';
@@ -1013,7 +1166,8 @@ function saveStudy() {
     short_name: $('sShort').value, irb_number: $('sIrb').value, pi: $('sPi').value,
     version: $('sVersion').value, sponsor: $('sSponsor').value, budget: $('sBudget').value,
     target_n: $('sTarget').value, approval_date: $('sApproval').value, expiry_date: $('sExpiry').value,
-    next_report_date: $('sReport').value, drive_folder_url: $('sDrive').value,
+    next_report_date: $('sReport').value, cr_due_date: $('sCrDue').value,
+    researchers: $('sResearchers').value, drive_folder_url: $('sDrive').value,
     notebooklm_url: $('sNb').value, notes: $('sNotes').value
   };
   if (S.modalStudyId) p.study_id = S.modalStudyId;
@@ -1126,6 +1280,12 @@ document.addEventListener('click', function (e) {
   if (!el) return;
   var act = el.getAttribute('data-act');
   if (act === 'status') { S.status = el.getAttribute('data-v'); renderFilter(); renderList(); return; }
+  if (act === 'cert-filter') { S.certFilter = el.getAttribute('data-v') || ''; renderCerts(); return; }
+  if (act === 'cert-edit') { openCert(el.getAttribute('data-id')); return; }
+  if (act === 'cert-del') { deleteCert(el.getAttribute('data-id')); return; }
+  if (act === 'go-cert') { S.tab = 'cert'; renderTabs(); renderCerts(); return; }
+  if (act === 'am-del') { amDelBlock(Number(el.getAttribute('data-i'))); return; }
+  if (act === 'am-mark') { amMarkAdded(Number(el.getAttribute('data-i'))); return; }
   if (act === 'hfilter') { S.hfilter = el.getAttribute('data-v'); renderHist(); return; }
   if (act === 'toggle') { var id = el.getAttribute('data-id'); S.open[id] = !S.open[id]; renderList(); return; }
   if (act === 'open-status') { openStatus(el.getAttribute('data-id')); return; }
@@ -1179,8 +1339,34 @@ $('btnTheme').addEventListener('click', function () {
   document.body.setAttribute('data-theme', cur);
   try { localStorage.setItem('irb_theme', cur); } catch (e) {}
 });
+$('btnAddCert').addEventListener('click', function () { openCert(null); });
+$('btnCertCancel').addEventListener('click', function () { closeModal('modalCert'); });
+$('btnCertSave').addEventListener('click', saveCert);
+$('amTitle').addEventListener('input', function () { amSetField('title', this.value); });
+$('amDoc').addEventListener('input', function () { amSetField('doc', this.value); });
+$('amNote').addEventListener('input', function () { amSetField('note', this.value); });
+$('btnAmendAdd').addEventListener('click', amAddBlock);
+$('btnAmendSample').addEventListener('click', amFillSample);
+$('btnAmendClear').addEventListener('click', amClear);
+$('btnAmendCopy').addEventListener('click', amCopyTable);
+$('btnAmendDocx').addEventListener('click', amDownloadDocx);
+$('btnAmendHtml').addEventListener('click', amDownloadHtml);
+$('btnScanText').addEventListener('click', doScanText);
+$('btnScanStudies').addEventListener('click', doScanStudies);
+$('btnScanClear').addEventListener('click', function () { $('scanText').value = ''; $('scanOut').innerHTML = ''; });
 $('btnSheet2').addEventListener('click', function () { if (S.boot && S.boot.sheetUrl) window.open(S.boot.sheetUrl, '_blank'); });
 $('btnChecklist2').addEventListener('click', function () { if (S.boot && S.boot.checklistUrl) window.open(S.boot.checklistUrl, '_blank'); });
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (!t || !t.getAttribute) return;
+  var key = t.getAttribute('data-am');
+  if (!key) return;
+  var i = Number(t.getAttribute('data-i'));
+  if (!AM.blocks[i]) return;
+  AM.blocks[i][key] = t.value;
+  amSave();
+  amRenderPreview();
+});
 var qEl = $('q');
 if (qEl) qEl.addEventListener('input', function () {
   S.q = this.value.trim();
@@ -1197,6 +1383,968 @@ themeInit();
   showApp();
   loadBoot();
 })();
+
+/* ================================================= v4 공통 ============== */
+function crCls(cr) {
+  if (!cr) return '';
+  if (cr.state === 'overdue' || cr.state === 'd30') return ' hot';
+  if (cr.state === 'd60') return ' warm';
+  return '';
+}
+
+/* ============================================ 수료증 (Certificates) ===== */
+var CERT_FILTERS = [['전체', ''], ['만료', 'expired'], ['만료임박', 'soon'], ['유효', 'valid'], ['미기재', 'nodate']];
+
+function certsOf() { return (S.boot && S.boot.certs) || []; }
+function certBadgeClass(st) {
+  if (st === 'expired') return 'danger';
+  if (st === 'soon') return 'warn';
+  if (st === 'nodate') return 'gray';
+  return 'ok';
+}
+function certSummary() { return (S.boot && S.boot.summary && S.boot.summary.certs) || {}; }
+
+function renderCerts() {
+  var el = $('certList');
+  if (!el) return;
+  var canWrite = !!(S.boot && S.boot.can && S.boot.can.certWrite);
+  var list = certsOf();
+  var sum = certSummary();
+  $('certCount').textContent = String(list.length);
+  var btn = $('btnAddCert');
+  if (btn) btn.classList.toggle('hidden', !canWrite);
+
+  var chips = $('certFilters');
+  if (chips) {
+    chips.innerHTML = CERT_FILTERS.map(function (x) {
+      var n = x[1] ? (sum[x[1]] || 0) : list.length;
+      return '<button type="button" class="fchip' + ((S.certFilter || '') === x[1] ? ' on' : '') +
+        '" data-act="cert-filter" data-v="' + x[1] + '">' + x[0] + ' ' + n + '</button>';
+    }).join('');
+  }
+
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">' +
+      ((S.boot && S.boot.certsMasked) ? '수료증 명단은 관리자(PI)·연구자 권한에서 볼 수 있습니다.'
+        : '등록된 수료증이 없습니다. ' + (canWrite ? '오른쪽 위 <b>＋ 수료증</b>으로 연구자별 교육 이수증을 등록하세요.' : '관리자에게 등록을 요청하세요.')) +
+      '</div>';
+    return;
+  }
+
+  var f = S.certFilter || '';
+  var shown = list.filter(function (c) {
+    if (!f) return true;
+    return (c.status && c.status.state) === f;
+  });
+  if (!shown.length) { el.innerHTML = '<div class="empty">조건에 맞는 수료증이 없습니다.</div>'; return; }
+
+  el.innerHTML = shown.map(function (c) {
+    var st = c.status || {};
+    return '<div class="crt">' +
+      '<div class="crt-main">' +
+        '<div class="crt-name">' + esc(c.name) +
+          '<span class="badge sm gray">' + esc(c.education) + '</span>' +
+          '<span class="badge sm ' + certBadgeClass(st.state) + '">' + esc(st.label || '') + '</span>' +
+        '</div>' +
+        '<div class="crt-meta">' +
+          (c.completed_date ? '<span class="pill">이수 ' + esc(c.completed_date) + '</span>' : '<span class="pill">이수일 미기재</span>') +
+          (c.expiry_date ? '<span class="pill due' + (st.state === 'expired' ? ' over' : (st.state === 'soon' ? ' warm' : '')) + '">만료 ' + esc(c.expiry_date) + '</span>' : '<span class="pill due warm">만료일 미기재</span>') +
+          (c.issuer ? '<span class="pill">' + esc(c.issuer) + '</span>' : '') +
+        '</div>' +
+        (c.notes ? '<div class="crt-note">' + esc(c.notes) + '</div>' : '') +
+        (canWrite ? '<div class="u-acts">' +
+          '<button type="button" class="btn tiny" data-act="cert-edit" data-id="' + esc(c.cert_id) + '">수정</button>' +
+          '<button type="button" class="btn tiny ghost" data-act="cert-del" data-id="' + esc(c.cert_id) + '">삭제</button>' +
+        '</div>' : '') +
+      '</div></div>';
+  }).join('');
+}
+
+function openCert(id) {
+  var c = null;
+  certsOf().forEach(function (x) { if (x.cert_id === id) c = x; });
+  S.certModalId = c ? c.cert_id : null;
+  $('certTitle').textContent = c ? ('수료증 수정 · ' + c.cert_id) : '수료증 등록';
+  $('certSub').textContent = c ? '이수일·만료일을 고치면 D-day가 다시 계산됩니다.' : 'Certificates 탭에 한 줄로 저장됩니다.';
+  $('cName').value = c ? c.name : '';
+  $('cEdu').value = c ? c.education : '';
+  $('cDone').value = c ? (c.completed_date || '') : '';
+  $('cExpiry').value = c ? (c.expiry_date || '') : '';
+  $('cIssuer').value = c ? (c.issuer || '') : '';
+  $('cNotes').value = c ? (c.notes || '') : '';
+  var dl = $('certEduList');
+  if (dl) dl.innerHTML = ((S.boot && S.boot.certEdu) || []).map(function (e) { return '<option value="' + esc(e) + '">'; }).join('');
+  var nl = $('certNameList');
+  if (nl) {
+    var names = {};
+    certsOf().forEach(function (x) { if (x.name) names[x.name] = 1; });
+    (S.studies || []).forEach(function (s) {
+      if (s.pi) names[s.pi] = 1;
+      String(s.researchers || '').split(',').forEach(function (n) { n = n.trim(); if (n) names[n] = 1; });
+    });
+    nl.innerHTML = Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+  }
+  $('modalCert').classList.add('on');
+}
+
+function saveCert() {
+  var p = {
+    name: ($('cName').value || '').trim(),
+    education: ($('cEdu').value || '').trim(),
+    completed_date: $('cDone').value,
+    expiry_date: $('cExpiry').value,
+    issuer: ($('cIssuer').value || '').trim(),
+    notes: ($('cNotes').value || '').trim()
+  };
+  if (!p.name) { toast('연구자 이름을 입력해 주세요', 'err'); return; }
+  if (!p.education) { toast('교육명을 입력해 주세요', 'err'); return; }
+  if (S.certModalId) p.cert_id = S.certModalId;
+  $('btnCertSave').disabled = true;
+  api('apiSaveCert', S.token, p).then(function (res) {
+    $('btnCertSave').disabled = false;
+    if (!res || res.ok !== true) { toast('저장 실패: ' + ((res && res.error) || ''), 'err'); return; }
+    closeModal('modalCert');
+    toast(res.created ? ('수료증 ' + res.cert_id + ' 등록') : '수정했습니다');
+    loadBoot();
+  }, function (e) { $('btnCertSave').disabled = false; toast('저장 실패: ' + ((e && e.message) || e), 'err'); });
+}
+
+function deleteCert(id) {
+  if (!confirm('이 수료증을 삭제할까요? 시트에서 내용이 지워집니다.')) return;
+  api('apiDeleteCert', S.token, id).then(function (res) {
+    if (!res || res.ok !== true) { toast('삭제 실패: ' + ((res && res.error) || ''), 'err'); return; }
+    toast('삭제했습니다');
+    loadBoot();
+  }, function (e) { toast('삭제 실패: ' + ((e && e.message) || e), 'err'); });
+}
+
+/* ===================================== 대시보드 알림 · 지속심의 타임라인 == */
+function renderDashAlerts() {
+  var el = $('dashAlerts');
+  if (!el) return;
+  var sum = (S.boot && S.boot.summary) || {};
+  var cs = sum.certs || {};
+  var h = '';
+  if (cs.expired || cs.soon || cs.nodate) {
+    var bits = [];
+    if (cs.expired) bits.push('만료 <b>' + cs.expired + '</b>');
+    if (cs.soon) bits.push('만료임박(30일) <b>' + cs.soon + '</b>');
+    if (cs.nodate) bits.push('만료일 미기재 <b>' + cs.nodate + '</b>');
+    h += '<div class="warnbox' + (cs.expired ? ' hot' : '') + '"><b>🎓 수료증 점검</b> — ' + bits.join(' · ') +
+      ' <button type="button" class="btn tiny" data-act="go-cert">수료증 열기</button></div>';
+  }
+  var list = (S.studies || []).filter(function (s) { return s.cr && s.cr.days !== null; });
+  list.sort(function (a, b) { return a.cr.days - b.cr.days; });
+  if (list.length) {
+    h += '<div class="card crcard"><div class="sec-head"><h2>⏳ 지속심의 D-day</h2><span class="count">' + list.length + '</span>' +
+      '<div class="grow"></div><span class="pill">D-60 · D-30 알림</span></div>' +
+      list.map(function (s) {
+        var c = s.cr;
+        var pct = Math.max(0, Math.min(100, Math.round(100 - (c.days / 365) * 100)));
+        return '<div class="crrow">' +
+          '<div class="cr-top"><span class="st-id">' + esc(s.study_id) + '</span>' +
+            '<span class="badge sm ' + (c.level === 'danger' ? 'danger' : (c.level === 'warn' ? 'warn' : 'ok')) + '">' + esc(c.label) + '</span>' +
+            '<span class="grow"></span><span class="cr-due">' + esc(c.due) + '</span></div>' +
+          '<div class="cr-bar"><i class="' + (c.level === 'danger' ? 'hot' : (c.level === 'warn' ? 'warm' : '')) + '" style="width:' + pct + '%"></i></div>' +
+          '<div class="cr-meta">' + esc(c.basis) + (c.level === 'danger' ? ' · <b>IRB 지속심의를 준비하세요</b>' : (c.level === 'warn' ? ' · 60일 이내입니다' : '')) + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+/* =============================================== 변경대비표 생성기 ===== */
+var AM = { title: '', doc: '', note: '', blocks: [] };
+var AM_KEY = 'irb_amend_draft_v1';
+
+function amBlank() { return { section: '', page: '', before: '', after: '', issue: '', reply: '' }; }
+function amNorm() {
+  if (!AM.blocks || !AM.blocks.length) AM.blocks = [amBlank(), amBlank(), amBlank()];
+  while (AM.blocks.length < 3) AM.blocks.push(amBlank());
+}
+function amLoad() {
+  try {
+    var raw = localStorage.getItem(AM_KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && o.blocks) { AM = { title: o.title || '', doc: o.doc || '', note: o.note || '', blocks: o.blocks }; }
+    }
+  } catch (e) {}
+  amNorm();
+}
+function amSave() {
+  try { localStorage.setItem(AM_KEY, JSON.stringify(AM)); } catch (e) {}
+}
+function amSetField(k, v) { AM[k] = v; amSave(); amRenderPreview(); }
+
+function amBlockHtml(b, i) {
+  return '<div class="card am-block">' +
+    '<div class="sec-head"><h2>항목 ' + (i + 1) + '</h2><div class="grow"></div>' +
+      (AM.blocks.length > 1 ? '<button type="button" class="btn tiny ghost" data-act="am-del" data-i="' + i + '">삭제</button>' : '') +
+    '</div>' +
+    '<div class="two">' +
+      '<div class="field"><label>해당목차</label><input type="text" data-am="section" data-i="' + i + '" value="' + esc(b.section) + '" placeholder="예: 4. 연구방법"></div>' +
+      '<div class="field"><label>Page</label><input type="text" data-am="page" data-i="' + i + '" value="' + esc(b.page) + '" placeholder="예: p.7"></div>' +
+    '</div>' +
+    '<div class="field"><label>변경 전 내용 <span class="am-red-t">(붉은색)</span></label>' +
+      '<textarea data-am="before" data-i="' + i + '" placeholder="기존 문장 그대로">' + esc(b.before) + '</textarea></div>' +
+    '<div class="field"><label>변경 후 내용 <span class="am-blue-t">(추가 문장은 푸른색)</span></label>' +
+      '<textarea data-am="after" data-i="' + i + '" placeholder="수정 후 문장. 새로 넣은 부분을 {+ … +}로 감싸면 푸르게 표시됩니다.">' + esc(b.after) + '</textarea>' +
+      '<div class="hint"><button type="button" class="btn tiny" data-act="am-mark" data-i="' + i + '">선택한 문장을 추가 표시 {+ +}</button></div></div>' +
+    '<div class="field"><label>[시정 사항] — IRB 심의의견</label><textarea data-am="issue" data-i="' + i + '">' + esc(b.issue) + '</textarea></div>' +
+    '<div class="field"><label>[연구자 의견] — 조치와 근거</label><textarea data-am="reply" data-i="' + i + '">' + esc(b.reply) + '</textarea></div>' +
+  '</div>';
+}
+function amRenderBlocks() {
+  var el = $('amBlocks');
+  if (!el) return;
+  el.innerHTML = AM.blocks.map(amBlockHtml).join('');
+  $('amTitle').value = AM.title || '';
+  $('amDoc').value = AM.doc || '';
+  $('amNote').value = AM.note || '';
+}
+
+function amFmt(s, tone) {
+  var t = esc(String(s == null ? '' : s));
+  t = t.replace(/\{\+([\s\S]*?)\+\}/g, function (_, x) { return '<span class="am-blue">' + x + '</span>'; });
+  t = t.replace(/\n/g, '<br>');
+  if (tone === 'red') return '<span class="am-red">' + t + '</span>';
+  return t;
+}
+function amTableRows() {
+  var out = '';
+  AM.blocks.forEach(function (b) {
+    var empty = !(b.section || b.page || b.before || b.after || b.issue || b.reply);
+    if (empty) return;
+    out += '<tr>' +
+      '<td rowspan="2" class="am-c-sec">' + (esc(b.section) || '&nbsp;') + '</td>' +
+      '<td rowspan="2" class="am-c-page">' + (esc(b.page) || '&nbsp;') + '</td>' +
+      '<td rowspan="2" class="am-c-before">' + amFmt(b.before, 'red') + '</td>' +
+      '<td rowspan="2" class="am-c-after">' + amFmt(b.after) + '</td>' +
+      '<td class="am-c-issue"><b class="am-lb">[시정 사항]</b><br>' + (esc(b.issue) || '&nbsp;') + '</td>' +
+      '</tr><tr><td class="am-c-reply"><b class="am-lb">[연구자 의견]</b><br>' + (esc(b.reply) || '&nbsp;') + '</td></tr>';
+  });
+  return out;
+}
+function amRenderPreview() {
+  var el = $('amPreview');
+  if (!el) return;
+  var rows = amTableRows();
+  var head = '<div class="am-title">변경대비표</div>' +
+    '<div class="am-proj">연구제목: ' + (esc(AM.title) || '<span class="am-ph">(연구제목)</span>') + '</div>' +
+    '<table class="am-tbl"><colgroup><col style="width:12%"><col style="width:7%"><col style="width:29%"><col style="width:29%"><col style="width:23%"></colgroup>' +
+    '<thead><tr><th>해당목차</th><th>Page</th><th>변경 전 내용</th><th>변경 후 내용</th><th>변경사유</th></tr></thead><tbody>' +
+    '<tr><td colspan="5" class="am-note">&lt; ' + (esc(AM.doc) || '문서명') + ' &gt;  <span class="am-red">붉은색: 이미 있는 문장</span> / <span class="am-blue">푸른색: 추가한 문장</span>' +
+      (AM.note ? '  ·  ' + esc(AM.note) : '') + '</td></tr>' +
+    (rows || '<tr><td colspan="5" class="am-note">변경 항목을 입력하면 여기에 그대로 미리보기가 나옵니다.</td></tr>') +
+    '</tbody></table>';
+  el.innerHTML = head;
+}
+
+function amFillSample() {
+  AM.title = AM.title || '연구제목을 입력하세요';
+  AM.doc = AM.doc || '연구계획서 Ver 1.1';
+  AM.note = AM.note || '2026.11.30 개정';
+  AM.blocks = [
+    { section: '4. 연구방법', page: 'p.7', before: '대상자 선정 기준은 만 60세 이상이다.', after: '대상자 선정 기준은 만 {+65+}세 이상이다.', issue: '대상자 연령 기준이 계획서와 신청서에서 다릅니다.', reply: '계획서 4장 2항을 신청서 기준(만 65세)으로 수정했습니다.' },
+    { section: '7. 피험자 동의', page: 'p.12', before: '동의서는 2부를 작성한다.', after: '동의서는 2부를 작성하고 {+1부는 대상자에게, 1부는 연구자가 보관한다+}.', issue: '해당 없음(연구자 자발 변경)', reply: '보관 주체를 명확히 하기 위해 문장을 보완했습니다.' }
+  ];
+  amSave();
+  amRenderBlocks();
+  amRenderPreview();
+  toast('예시를 채웠습니다. 그대로 고쳐 쓰세요');
+}
+function amClear() {
+  if (!confirm('입력한 변경 항목을 모두 지울까요?')) return;
+  AM = { title: '', doc: '', note: '', blocks: [amBlank(), amBlank(), amBlank()] };
+  amSave();
+  amRenderBlocks();
+  amRenderPreview();
+}
+function amAddBlock() {
+  AM.blocks.push(amBlank());
+  amSave();
+  amRenderBlocks();
+  amRenderPreview();
+}
+function amDelBlock(i) {
+  AM.blocks.splice(i, 1);
+  if (!AM.blocks.length) AM.blocks.push(amBlank());
+  amSave();
+  amRenderBlocks();
+  amRenderPreview();
+}
+function amMarkAdded(i) {
+  var ta = document.querySelector('textarea[data-am="after"][data-i="' + i + '"]');
+  if (!ta) return;
+  var a = ta.selectionStart, b = ta.selectionEnd;
+  var v = ta.value || '';
+  if (a === b) { toast('먼저 변경 후 칸에서 새로 넣은 문장을 선택하세요', 'err'); return; }
+  ta.value = v.slice(0, a) + '{+' + v.slice(a, b) + '+}' + v.slice(b);
+  AM.blocks[i].after = ta.value;
+  amSave();
+  amRenderPreview();
+}
+
+/* ---- 내보내기: 표 복사 / HTML / DOCX ---- */
+function amPlainText() {
+  var lines = ['변경대비표', '연구제목: ' + (AM.title || '')];
+  AM.blocks.forEach(function (b, i) {
+    if (!(b.section || b.before || b.after)) return;
+    lines.push('[' + (i + 1) + '] ' + (b.section || '') + ' / ' + (b.page || ''));
+    lines.push('변경 전: ' + (b.before || ''));
+    lines.push('변경 후: ' + String(b.after || '').replace(/\{\+|\+\}/g, ''));
+    lines.push('시정 사항: ' + (b.issue || ''));
+    lines.push('연구자 의견: ' + (b.reply || ''));
+  });
+  return lines.join('\n');
+}
+function amStandaloneHtml() {
+  var rows = '';
+  AM.blocks.forEach(function (b) {
+    if (!(b.section || b.before || b.after)) return;
+    var after = esc(b.after).replace(/\{\+([\s\S]*?)\+\}/g, '<span style="color:#1d4ed8">$1</span>').replace(/\n/g, '<br>');
+    rows += '<tr>' +
+      '<td rowspan="2" style="border:1px solid #333;padding:4px 6px;vertical-align:top">' + (esc(b.section) || '&nbsp;') + '</td>' +
+      '<td rowspan="2" style="border:1px solid #333;padding:4px 6px;vertical-align:top;text-align:center">' + (esc(b.page) || '&nbsp;') + '</td>' +
+      '<td rowspan="2" style="border:1px solid #333;padding:4px 6px;vertical-align:top;color:#c00000">' + esc(b.before).replace(/\n/g, '<br>') + '</td>' +
+      '<td rowspan="2" style="border:1px solid #333;padding:4px 6px;vertical-align:top">' + after + '</td>' +
+      '<td style="border:1px solid #333;padding:4px 6px;vertical-align:top"><b>[시정 사항]</b><br>' + esc(b.issue).replace(/\n/g, '<br>') + '</td>' +
+      '</tr><tr><td style="border:1px solid #333;padding:4px 6px;vertical-align:top"><b>[연구자 의견]</b><br>' + esc(b.reply).replace(/\n/g, '<br>') + '</td></tr>';
+  });
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>변경대비표</title>' +
+    '<style>@page{size:A4 portrait;margin:15mm}' +
+    'body{font-family:"맑은 고딕","Malgun Gothic",sans-serif;font-size:10pt;margin:15mm;color:#000}' +
+    'h1{font-size:16pt;text-align:center;margin:0 0 6pt;letter-spacing:2pt}' +
+    '.proj{font-size:10.5pt;margin:0 0 8pt}' +
+    'table{border-collapse:collapse;width:100%;table-layout:fixed}' +
+    'th{border:1px solid #333;padding:5px 6px;font-size:9.5pt;background:#f2f2f2}' +
+    'td{font-size:9.5pt;line-height:1.45}</style></head><body>' +
+    '<h1>변경대비표</h1>' +
+    '<div class="proj">연구제목: ' + esc(AM.title) + '</div>' +
+    '<table><colgroup><col style="width:12%"><col style="width:7%"><col style="width:29%"><col style="width:29%"><col style="width:23%"></colgroup>' +
+    '<thead><tr><th>해당목차</th><th>Page</th><th>변경 전 내용</th><th>변경 후 내용</th><th>변경사유</th></tr></thead><tbody>' +
+    '<tr><td colspan="5" style="border:1px solid #333;padding:4px 6px;font-size:9pt">&lt; ' + esc(AM.doc) + ' &gt; ' +
+      '<span style="color:#c00000">붉은색: 이미 있는 문장</span> / <span style="color:#1d4ed8">푸른색: 추가한 문장</span>' +
+      (AM.note ? ' · ' + esc(AM.note) : '') + '</td></tr>' + rows + '</tbody></table></body></html>';
+}
+function amCopyTable() {
+  if (!amTableRows()) { toast('먼저 변경 항목을 입력하세요', 'err'); return; }
+  var html = amStandaloneHtml();
+  var plain = amPlainText();
+  function fallback() {
+    var box = document.createElement('div');
+    box.setAttribute('contenteditable', 'true');
+    box.style.position = 'fixed'; box.style.left = '-9999px'; box.style.top = '0';
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    try {
+      var r = document.createRange(); r.selectNodeContents(box);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = document.execCommand('copy');
+      toast(ok ? '표를 복사했습니다 — 한글에 그대로 붙여넣으세요' : '복사에 실패했습니다. HTML 저장 후 열어 주세요', ok ? '' : 'err');
+    } catch (e) { toast('복사에 실패했습니다. HTML 저장을 써 주세요', 'err'); }
+    document.body.removeChild(box);
+  }
+  try {
+    if (navigator.clipboard && window.ClipboardItem && window.Blob) {
+      navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([plain], { type: 'text/plain' })
+      })]).then(function () { toast('표를 복사했습니다 — 한글에 그대로 붙여넣으세요'); }, fallback);
+      return;
+    }
+  } catch (e) {}
+  fallback();
+}
+function amFileName(ext) {
+  var d = new Date();
+  var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  return '변경대비표_' + stamp + '.' + ext;
+}
+function downloadBlob(blob, name) {
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+    return true;
+  } catch (e) { toast('파일을 만들지 못했습니다: ' + ((e && e.message) || e), 'err'); return false; }
+}
+function amDownloadHtml() {
+  if (!amTableRows()) { toast('먼저 변경 항목을 입력하세요', 'err'); return; }
+  downloadBlob(new Blob([amStandaloneHtml()], { type: 'text/html;charset=utf-8' }), amFileName('html'));
+  toast('HTML 파일을 저장했습니다');
+}
+
+/* --- 최소 ZIP(무압축) + DOCX 생성: 외부 라이브러리 없이 --- */
+function amCrcTable() {
+  if (amCrcTable._t) return amCrcTable._t;
+  var t = [], c, n, k;
+  for (n = 0; n < 256; n++) {
+    c = n;
+    for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  amCrcTable._t = t;
+  return t;
+}
+function amCrc32(bytes) {
+  var t = amCrcTable(), c = (-1) >>> 0, i;
+  for (i = 0; i < bytes.length; i++) c = (t[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8)) >>> 0;
+  return (c ^ (-1)) >>> 0;
+}
+function amUtf8(str) {
+  str = String(str);
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+  var out = [], i, ch, cp, hi, lo;
+  for (i = 0; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    if (ch < 0x80) out.push(ch);
+    else if (ch < 0x800) out.push(0xC0 | (ch >> 6), 0x80 | (ch & 63));
+    else if (ch >= 0xD800 && ch <= 0xDBFF && i + 1 < str.length) {
+      hi = ch; lo = str.charCodeAt(i + 1);
+      cp = 0x10000 + (((hi & 0x3FF) << 10) | (lo & 0x3FF));
+      i++;
+      out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    } else out.push(0xE0 | (ch >> 12), 0x80 | ((ch >> 6) & 63), 0x80 | (ch & 63));
+  }
+  var u = new Uint8Array(out.length);
+  for (i = 0; i < out.length; i++) u[i] = out[i];
+  return u;
+}
+function amZip(files) {
+  var chunks = [], central = [], offset = 0, i;
+  for (i = 0; i < files.length; i++) {
+    var nameB = amUtf8(files[i].name);
+    var data = files[i].data;
+    var crc = amCrc32(data);
+    var lh = new Uint8Array(30 + nameB.length);
+    var dvl = new DataView(lh.buffer);
+    dvl.setUint32(0, 0x04034b50, true);
+    dvl.setUint16(4, 20, true);
+    dvl.setUint16(6, 0x0800, true);
+    dvl.setUint16(8, 0, true);
+    dvl.setUint16(10, 0, true);
+    dvl.setUint16(12, 0x21, true);
+    dvl.setUint32(14, crc, true);
+    dvl.setUint32(18, data.length, true);
+    dvl.setUint32(22, data.length, true);
+    dvl.setUint16(26, nameB.length, true);
+    dvl.setUint16(28, 0, true);
+    lh.set(nameB, 30);
+    chunks.push(lh); chunks.push(data);
+
+    var cd = new Uint8Array(46 + nameB.length);
+    var dvc = new DataView(cd.buffer);
+    dvc.setUint32(0, 0x02014b50, true);
+    dvc.setUint16(4, 20, true);
+    dvc.setUint16(6, 20, true);
+    dvc.setUint16(8, 0x0800, true);
+    dvc.setUint16(10, 0, true);
+    dvc.setUint16(12, 0, true);
+    dvc.setUint16(14, 0x21, true);
+    dvc.setUint32(16, crc, true);
+    dvc.setUint32(20, data.length, true);
+    dvc.setUint32(24, data.length, true);
+    dvc.setUint16(28, nameB.length, true);
+    dvc.setUint16(30, 0, true);
+    dvc.setUint16(32, 0, true);
+    dvc.setUint16(34, 0, true);
+    dvc.setUint16(36, 0, true);
+    dvc.setUint32(38, 0, true);
+    dvc.setUint32(42, offset, true);
+    cd.set(nameB, 46);
+    central.push(cd);
+    offset += lh.length + data.length;
+  }
+  var cdSize = 0;
+  for (i = 0; i < central.length; i++) cdSize += central[i].length;
+  var eocd = new Uint8Array(22);
+  var dve = new DataView(eocd.buffer);
+  dve.setUint32(0, 0x06054b50, true);
+  dve.setUint16(4, 0, true);
+  dve.setUint16(6, 0, true);
+  dve.setUint16(8, files.length, true);
+  dve.setUint16(10, files.length, true);
+  dve.setUint32(12, cdSize, true);
+  dve.setUint32(16, offset, true);
+  dve.setUint16(20, 0, true);
+
+  var total = offset + cdSize + 22;
+  var out = new Uint8Array(total), pos = 0;
+  function put(u) { out.set(u, pos); pos += u.length; }
+  for (i = 0; i < chunks.length; i++) put(chunks[i]);
+  for (i = 0; i < central.length; i++) put(central[i]);
+  put(eocd);
+  return out;
+}
+function amXmlEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/\u0000/g, '');
+}
+function amDocRun(text, tone, bold, size) {
+  var color = tone === 'red' ? 'C00000' : (tone === 'blue' ? '1D4ED8' : '000000');
+  return '<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:hAnsi="맑은 고딕" w:eastAsia="맑은 고딕" w:cs="맑은 고딕"/>' +
+    (bold ? '<w:b/>' : '') +
+    '<w:color w:val="' + color + '"/><w:sz w:val="' + (size || 19) + '"/><w:szCs w:val="' + (size || 19) + '"/></w:rPr>' +
+    '<w:t xml:space="preserve">' + amXmlEsc(text) + '</w:t></w:r>';
+}
+function amDocRuns(markup, baseTone, size) {
+  var s = String(markup == null ? '' : markup);
+  var out = '', idx = 0, m;
+  var re = /\{\+([\s\S]*?)\+\}/g;
+  while ((m = re.exec(s))) {
+    if (m.index > idx) out += amDocRun(s.slice(idx, m.index), baseTone, false, size);
+    out += amDocRun(m[1], 'blue', false, size);
+    idx = m.index + m[0].length;
+  }
+  if (idx < s.length) out += amDocRun(s.slice(idx), baseTone, false, size);
+  if (!out) out = amDocRun('', baseTone, false, size);
+  return out;
+}
+function amDocPara(text, opts) {
+  opts = opts || {};
+  var runs = '';
+  var lines = String(text == null ? '' : text).split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    if (i) runs += '<w:r><w:br/></w:r>';
+    runs += opts.markup ? amDocRuns(lines[i], opts.tone || '', opts.size)
+      : amDocRun(lines[i], opts.tone || '', opts.bold, opts.size);
+  }
+  return '<w:p><w:pPr>' +
+    (opts.align ? '<w:jc w:val="' + opts.align + '"/>' : '') +
+    '<w:spacing w:before="' + (opts.before || 0) + '" w:after="' + (opts.after || 60) + '" w:line="260" w:lineRule="auto"/>' +
+    '</w:pPr>' + runs + '</w:p>';
+}
+function amDocCell(content, width, opts) {
+  opts = opts || {};
+  return '<w:tc><w:tcPr><w:tcW w:w="' + width + '" w:type="dxa"/>' +
+    (opts.vmerge ? '<w:vMerge w:val="' + opts.vmerge + '"/>' : '') +
+    (opts.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + opts.shade + '"/>' : '') +
+    '<w:vAlign w:val="' + (opts.valign || 'top') + '"/>' +
+    '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>' +
+    '</w:tcPr>' + content + '</w:tc>';
+}
+function amDocxXml() {
+  var COL = [1220, 710, 3266, 3266, 1744];
+  var W = ' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  var body = '';
+  body += amDocPara('변경대비표', { align: 'center', bold: true, size: 32, before: 0, after: 160 });
+  body += amDocPara('연구제목: ' + (AM.title || ''), { size: 21, after: 60 });
+  body += amDocPara('< ' + (AM.doc || '문서명') + ' >  붉은색: 이미 있는 문장 / 푸른색: 추가한 문장' + (AM.note ? '  ·  ' + AM.note : ''), { size: 18, after: 100 });
+
+  body += '<w:tbl><w:tblPr><w:tblW w:w="' + (COL[0] + COL[1] + COL[2] + COL[3] + COL[4]) + '" w:type="dxa"/>' +
+    '<w:tblLayout w:type="fixed"/>' +
+    '<w:tblBorders><w:top w:val="single" w:sz="6" w:color="333333"/><w:left w:val="single" w:sz="6" w:color="333333"/>' +
+    '<w:bottom w:val="single" w:sz="6" w:color="333333"/><w:right w:val="single" w:sz="6" w:color="333333"/>' +
+    '<w:insideH w:val="single" w:sz="4" w:color="666666"/><w:insideV w:val="single" w:sz="4" w:color="666666"/></w:tblBorders></w:tblPr>' +
+    '<w:tblGrid>' + COL.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
+
+  body += '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' +
+    ['해당목차', 'Page', '변경 전 내용', '변경 후 내용', '변경사유'].map(function (h, i) {
+      return amDocCell(amDocPara(h, { align: 'center', bold: true, size: 19, after: 0 }), COL[i], { shade: 'F2F2F2', valign: 'center' });
+    }).join('') + '</w:tr>';
+
+  body += '<w:tr><w:tc><w:tcPr><w:tcW w:w="' + (COL[0] + COL[1] + COL[2] + COL[3] + COL[4]) + '" w:type="dxa"/><w:gridSpan w:val="5"/><w:vAlign w:val="center"/></w:tcPr>' +
+    amDocPara('< ' + (AM.doc || '문서명') + ' >  붉은색: 이미 있는 문장 / 푸른색: 추가한 문장' + (AM.note ? ' · ' + AM.note : ''), { size: 17, after: 0 }) + '</w:tc></w:tr>';
+
+  AM.blocks.forEach(function (b) {
+    if (!(b.section || b.page || b.before || b.after || b.issue || b.reply)) return;
+    body += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' +
+      amDocCell(amDocPara(b.section, { size: 19, after: 0 }), COL[0], { vmerge: 'restart' }) +
+      amDocCell(amDocPara(b.page, { align: 'center', size: 19, after: 0 }), COL[1], { vmerge: 'restart' }) +
+      amDocCell(amDocPara(b.before, { size: 19, after: 0, tone: 'red' }), COL[2], { vmerge: 'restart' }) +
+      amDocCell(amDocPara(b.after, { size: 19, after: 0, markup: true }), COL[3], { vmerge: 'restart' }) +
+      amDocCell(amDocPara('[시정 사항]', { bold: true, size: 15, after: 0 }) + amDocPara(b.issue, { size: 18, after: 0 }), COL[4]) +
+      '</w:tr>';
+    body += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' +
+      amDocCell(amDocPara('', { size: 19, after: 0 }), COL[0], { vmerge: 'continue' }) +
+      amDocCell(amDocPara('', { size: 19, after: 0 }), COL[1], { vmerge: 'continue' }) +
+      amDocCell(amDocPara('', { size: 19, after: 0 }), COL[2], { vmerge: 'continue' }) +
+      amDocCell(amDocPara('', { size: 19, after: 0 }), COL[3], { vmerge: 'continue' }) +
+      amDocCell(amDocPara('[연구자 의견]', { bold: true, size: 15, after: 0 }) + amDocPara(b.reply, { size: 18, after: 0 }), COL[4]) +
+      '</w:tr>';
+  });
+  body += '</w:tbl>';
+  body += '<w:p><w:pPr><w:spacing w:before="240" w:after="0"/></w:pPr>' +
+    amDocRun('신청일자: ____년 __월 __일      연구책임자: ____________ (인)', '', false, 19) + '</w:p>';
+  body += '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document' + W + '><w:body>' + body + '</w:body></w:document>';
+}
+function amDocxBytes() {
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '</Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+  return amZip([
+    { name: '[Content_Types].xml', data: amUtf8(ct) },
+    { name: '_rels/.rels', data: amUtf8(rels) },
+    { name: 'word/document.xml', data: amUtf8(amDocxXml()) }
+  ]);
+}
+function amDownloadDocx() {
+  if (!amTableRows()) { toast('먼저 변경 항목을 입력하세요', 'err'); return; }
+  var bytes = amDocxBytes();
+  var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  if (downloadBlob(blob, amFileName('docx'))) toast('DOCX 파일을 저장했습니다 — 한글/워드에서 열어 확인하세요');
+}
+
+/* ================================================ 모순 스캔 엔진 ====== */
+/* ==== SCAN ENGINE START ==== */
+var SCAN_LV = { danger: '모순', warn: '확인', info: '참고' };
+
+function scanPhone(s) {
+  var d = String(s).replace(/[^0-9]/g, '');
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  return String(s);
+}
+function scanCertsByName(certs) {
+  var m = {};
+  (certs || []).forEach(function (c) {
+    if (!c || !c.name) return;
+    if (!m[c.name]) m[c.name] = [];
+    m[c.name].push(c);
+  });
+  return m;
+}
+function scanText(text, opt) {
+  opt = opt || {};
+  var t = String(text == null ? '' : text);
+  var kind = opt.kind || 'any';
+  var today = opt.today || todayStr();
+  var certs = opt.certs || [];
+  var people = opt.people || [];
+  var out = [];
+  function push(level, rule, title, detail, evidence) {
+    out.push({ level: level, rule: rule, title: title, detail: detail || '', evidence: evidence || '' });
+  }
+  if (!t.trim()) return { findings: out, counts: { danger: 0, warn: 0, info: 0 }, empty: true };
+
+  var m, i;
+
+  /* 1. 같은 이름에 서로 다른 연락처 */
+  var byName = {};
+  var reName = /([가-힣]{2,4})\s*(?:교수|박사|선생님?|연구원|책임자|모니터|실장|팀장|님)?\s*[:：]?\s*(0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4})/g;
+  while ((m = reName.exec(t))) {
+    var nm = m[1];
+    var ph = scanPhone(m[2]);
+    if (!byName[nm]) byName[nm] = {};
+    byName[nm][ph] = 1;
+  }
+  Object.keys(byName).forEach(function (nm2) {
+    var nums = Object.keys(byName[nm2]);
+    if (nums.length > 1) {
+      push(kind === 'public' ? 'danger' : 'warn', '연락처 혼용',
+        nm2 + '에게 서로 다른 연락처 ' + nums.length + '개',
+        '내부 행정용(개인번호)과 대상자 노출용(연구용) 번호를 문서 성격에 맞게 구분했는지 확인하세요.' +
+        (kind === 'public' ? ' 대상자에게 나가는 문서에는 연구용 번호만 씁니다.' : ''),
+        nm2 + ' ' + nums.join(' / '));
+    }
+  });
+  var phones = {};
+  var rePhone = /0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/g;
+  while ((m = rePhone.exec(t))) phones[scanPhone(m[0])] = 1;
+  var phoneCount = Object.keys(phones).length;
+  if (kind === 'public' && phoneCount >= 2 && !Object.keys(byName).length) {
+    push('info', '연락처 노출', '대상자 노출 문서에 연락처 ' + phoneCount + '개',
+      '개인번호가 섞이지 않았는지, 문서에 적힌 번호가 연구용 번호인지 확인하세요.', Object.keys(phones).join(' / '));
+  }
+
+  /* 1b. 같은 이름에 서로 다른 이메일 */
+  var mailBy = {};
+  var reMail = /([가-힣]{2,4})[^\n@]{0,25}?([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+  while ((m = reMail.exec(t))) {
+    if (!mailBy[m[1]]) mailBy[m[1]] = {};
+    mailBy[m[1]][m[2].toLowerCase()] = 1;
+  }
+  Object.keys(mailBy).forEach(function (nm3) {
+    var list = Object.keys(mailBy[nm3]);
+    if (list.length > 1) push('warn', '이메일 혼용', nm3 + '에게 서로 다른 이메일 ' + list.length + '개', '기관 메일과 개인 메일을 문서 용도에 맞게 구분했는지 확인하세요.', list.join(' / '));
+  });
+
+  /* 2. 연구기간 표기 */
+  var dur = {};
+  var reYear = /승인일로부터\s*(\d+)\s*년/g;
+  while ((m = reYear.exec(t))) dur['승인일로부터 ' + m[1] + '년'] = 1;
+  var ranges = [];
+  var reRange = /(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})?\s*일?\s*[~\-–—]\s*(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})?\s*일?/g;
+  while ((m = reRange.exec(t))) {
+    var y1 = +m[1], mo1 = +m[2], d1 = m[3] ? +m[3] : 1;
+    var y2 = +m[4], mo2 = +m[5], d2 = m[6] ? +m[6] : 1;
+    ranges.push({ s: y1 * 10000 + mo1 * 100 + d1, e: y2 * 10000 + mo2 * 100 + d2, text: m[0].replace(/\s+/g, ' ') });
+  }
+  ranges.forEach(function (r) {
+    if (r.e < r.s) push('danger', '연구기간', '연구기간 종료일이 시작일보다 빠릅니다', '기간 표기를 바로잡아야 합니다.', r.text);
+  });
+  var rangeEnds = {};
+  ranges.forEach(function (r) { rangeEnds[String(r.e)] = r.text; });
+  var durKeys = Object.keys(dur);
+  if (durKeys.length > 1 || (durKeys.length === 1 && Object.keys(rangeEnds).length === 1)) {
+    var all = durKeys.concat(Object.keys(rangeEnds).map(function (k) { return rangeEnds[k]; }));
+    push('warn', '연구기간', '연구기간 표기가 ' + all.length + '가지입니다',
+      '신청서·계획서·연구비 내역서의 기간이 같은지 맞춰 주세요.', all.join(' / '));
+  }
+  if (Object.keys(rangeEnds).length > 1) {
+    push('warn', '연구기간', '서로 다른 종료일 ' + Object.keys(rangeEnds).length + '개',
+      '한 문서 안에서 종료일이 다르게 적혔습니다. 어느 쪽이 정본인지 확인하세요.', Object.keys(rangeEnds).map(function (k) { return rangeEnds[k]; }).join(' / '));
+  }
+
+  /* 3. 연구비 합계 */
+  var amts = [];
+  var reAmt = /([0-9][0-9,]{3,})\s*원/g;
+  while ((m = reAmt.exec(t))) amts.push({ v: Number(m[1].replace(/,/g, '')), at: m.index, text: m[0] });
+  var totalRe = /(?:합\s*계|총\s*액|총액|총\s*연구비|계\s*[:：])[^0-9\n]{0,14}([0-9][0-9,]{3,})\s*원/g;
+  var totalFound = null;
+  while ((m = totalRe.exec(t))) { totalFound = { v: Number(m[1].replace(/,/g, '')), at: m.index, text: m[0].replace(/\s+/g, ' ') }; break; }
+  if (totalFound) {
+    var sum = 0, cnt = 0;
+    amts.forEach(function (a) {
+      if (a.at < totalFound.at) { sum += a.v; cnt++; }
+    });
+    if (cnt >= 2) {
+      var diff = totalFound.v - sum;
+      if (diff === 0) push('info', '연구비 합계', '연구비 항목 합계가 표기 총액과 일치합니다', '항목 ' + cnt + '개 합계 = ' + groupNum(String(totalFound.v)) + '원', totalFound.text);
+      else push('warn', '연구비 합계', '항목 합계와 표기 총액이 ' + groupNum(String(Math.abs(diff))) + '원 다릅니다',
+        '항목 ' + cnt + '개 합계 ' + groupNum(String(sum)) + '원 ↔ 표기 총액 ' + groupNum(String(totalFound.v)) + '원. 단가×수량·간접비 계산이 반영됐는지 확인하세요.',
+        totalFound.text);
+    }
+  }
+  var eok = [], reEok = /([0-9]+(?:\.[0-9]+)?)\s*억/g;
+  while ((m = reEok.exec(t))) eok.push(Math.round(Number(m[1]) * 100000000));
+  if (eok.length && totalFound) {
+    var hitEok = false;
+    for (i = 0; i < eok.length; i++) if (Math.abs(eok[i] - totalFound.v) < 1000) hitEok = true;
+    if (!hitEok) push('info', '연구비 표기', '억 단위와 원 단위 표기가 다릅니다', '같은 금액을 다르게 적었는지 확인하세요.', eok.join(' / ') + ' ↔ ' + groupNum(String(totalFound.v)) + '원');
+  }
+
+  /* 4. 취약 피험자 체크 */
+  var vulnNeg = false, vulnPos = false;
+  var reVuln = /취약(?:한)?\s*(?:피험자|대상자|연구대상자)/g;
+  while ((m = reVuln.exec(t))) {
+    var vwin = t.slice(m.index, m.index + 44);
+    if (/(미포함|포함하지\s*않|없음|없다|없습니다)/.test(vwin)) vulnNeg = true;
+    else if (/(포함|있음|있다|있습니다)/.test(vwin)) vulnPos = true;
+  }
+  var vulnWho = /(임산부|수유부|아동|미성년자?|수감자|재소자|죄수|정신질환자|장애인|학생|교직원|원내\s*직원|연구자\s*본인)/.test(t);
+  if (vulnNeg && vulnPos) {
+    push('danger', '취약 피험자', '취약 피험자 포함/미포함이 함께 적혀 있습니다',
+      '신청서 체크, 연구윤리 서약서 C항목, 계획서 보호대책을 같은 방향으로 맞춰야 합니다.', '미포함·포함 문구 동시 발견');
+  } else if (vulnNeg && vulnWho) {
+    push('warn', '취약 피험자', '취약 피험자 미포함이라고 적었지만 관련 대상이 나옵니다',
+      '임산부·아동·학생·원내 직원 등이 실제 대상이면 취약 피험자 보호대책을 적어야 합니다.', '');
+  } else if (vulnPos && !vulnNeg) {
+    push('info', '취약 피험자', '취약 피험자 관련 서술이 있습니다', '신청서·서약서 체크가 같은 방향인지 확인하세요.', '');
+  }
+
+  /* 5. 동의 방식 */
+  var consentNo = false, consentYes = false, consentEv = '';
+  var reConsent = /서면\s*동의(?:서)?/g;
+  while ((m = reConsent.exec(t))) {
+    var cwin = t.slice(m.index, m.index + 34);
+    if (/(불필요|면제|받지\s*않|않습니다|없)/.test(cwin)) consentNo = true;
+    else if (/(받|취득|작성)/.test(cwin)) { consentYes = true; consentEv = cwin.replace(/\s+/g, ' ').slice(0, 30); }
+  }
+  if (consentNo && consentYes) {
+    push('warn', '동의 방식', '서면동의 면제/취득이 함께 적혀 있습니다',
+      '심의면제 세트는 사유서, 정규심의 세트는 ICF로 맞춰야 합니다.', consentEv);
+  }
+
+  /* 6. 대상자 수 */
+  var cnts = {}, dangCnt = {};
+  var reCnt = /(\d{2,4})\s*(?:[~\-]\s*(\d{2,4}))?\s*명/g;
+  while ((m = reCnt.exec(t))) {
+    var key = m[2] ? (m[1] + '~' + m[2]) : m[1];
+    var around = t.slice(Math.max(0, m.index - 6), m.index);
+    if (/군당|각\s*군/.test(around)) dangCnt[key] = 1; else cnts[key] = 1;
+  }
+  var ckeys = Object.keys(cnts);
+  if (ckeys.length > 1) {
+    var halfOnly = ckeys.every(function (k) {
+      if (/~/.test(k)) return false;
+      var n = Number(k);
+      return Object.keys(dangCnt).some(function (d) { return Math.abs(Number(d) * 2 - n) < 0.5; }) || Object.keys(dangCnt).length > 0;
+    });
+    if (!halfOnly) push('warn', '대상자 수', '대상자 수 표기가 ' + ckeys.length + '가지입니다',
+      '신청서·계획서·광고·ICF·CRF의 대상자 수를 하나로 맞춰 주세요.', ckeys.join(' / ') + '명');
+  }
+
+  /* 7. 수료증 대조 */
+  var certMap = scanCertsByName(certs);
+  var check = {};
+  Object.keys(certMap).forEach(function (n) { check[n] = 1; });
+  var reRoster = /(?:연구진|연구자|참여\s*연구진|공동\s*연구자|담당자|연구책임자)\s*(?:명단)?\s*[:：]\s*([^\n]{2,90})/g;
+  while ((m = reRoster.exec(t))) {
+    String(m[1]).split(/[,、·\/]/).forEach(function (part) {
+      var nm4 = String(part).replace(/\(.*?\)/g, '').trim().split(/\s+/)[0];
+      if (/^[가-힣]{2,4}$/.test(nm4)) check[nm4] = 1;
+    });
+  }
+  (people || []).forEach(function (n) { n = String(n || '').trim(); if (n) check[n] = 1; });
+  var appeared = Object.keys(check).filter(function (n) { return n && t.indexOf(n) >= 0; });
+  appeared.forEach(function (n) {
+    var list = certMap[n] || [];
+    if (!list.length) {
+      push('warn', '수료증', n + ' 수료증이 등록되어 있지 않습니다',
+        'IRB 제출 세트에는 연구진 전원의 유효한 교육 수료증이 필요합니다. 수료증 탭에 등록하세요.', n);
+      return;
+    }
+    var exp = list.filter(function (c) { return c.status && c.status.state === 'expired'; });
+    var soon = list.filter(function (c) { return c.status && c.status.state === 'soon'; });
+    var nod = list.filter(function (c) { return c.status && c.status.state === 'nodate'; });
+    if (exp.length) {
+      push('danger', '수료증', n + ' 수료증이 만료되었습니다',
+        exp.map(function (c) { return c.education + ' ' + (c.expiry_date || '') + '(' + (c.status.label || '') + ')'; }).join(', ') + ' — 재이수 후 등록하세요.', n);
+    } else if (soon.length) {
+      push('warn', '수료증', n + ' 수료증이 30일 안에 만료됩니다',
+        soon.map(function (c) { return c.education + ' ' + (c.expiry_date || '') + '(' + (c.status.label || '') + ')'; }).join(', '), n);
+    } else if (nod.length) {
+      push('info', '수료증', n + ' 수료증 만료일이 비어 있습니다',
+        '만료일을 넣어야 D-day 알림이 동작합니다.', n);
+    }
+  });
+
+  /* 8. 문서 종류별 필수 항목 */
+  var need = [];
+  if (kind === 'public') need = [['동의', /동의/], ['개인정보', /개인정보/], ['철회', /철회/], ['연락처', /연락처|문의/]];
+  else if (kind === 'internal') need = [['연구제목', /연구\s*(?:제목|과제명)/], ['연구기간', /연구\s*기간/], ['연구비', /연구비/]];
+  var missing = need.filter(function (x) { return !x[1].test(t); }).map(function (x) { return x[0]; });
+  if (missing.length) push('info', '필수 항목', '문서에 없는 항목: ' + missing.join(', '), '문서 종류에 맞는 기본 항목이 빠졌는지 확인하세요.', '');
+
+  /* 중복 제거 */
+  var seen = {}, uniq = [];
+  out.forEach(function (f) {
+    var k = f.rule + '|' + f.title + '|' + f.evidence;
+    if (seen[k]) return;
+    seen[k] = 1; uniq.push(f);
+  });
+  var counts = { danger: 0, warn: 0, info: 0 };
+  uniq.forEach(function (f) { counts[f.level] = (counts[f.level] || 0) + 1; });
+  return { findings: uniq, counts: counts, empty: false };
+}
+
+function scanStudyData(studies, certs, today) {
+  var out = [];
+  function push(level, rule, title, detail, evidence) {
+    out.push({ level: level, rule: rule, title: title, detail: detail || '', evidence: evidence || '' });
+  }
+  var certMap = scanCertsByName(certs);
+  (studies || []).forEach(function (s) {
+    var id = s.study_id;
+    if (/승인|지속/.test(s.status || '') && !s.irb_number) {
+      push('warn', '승인번호', id + ' 상태가 ' + s.status + '인데 승인번호가 없습니다', 'IRB 승인 통지서의 승인번호를 넣어 주세요.', id);
+    }
+    if (s.approval_date && s.approval_date > today) {
+      push('warn', '승인일', id + ' 승인일이 미래입니다', '승인일 ' + s.approval_date + ' — 오늘은 ' + today + '입니다.', id);
+    }
+    if (s.approval_date && s.expiry_date && s.expiry_date < s.approval_date) {
+      push('danger', '승인기간', id + ' 승인 만료일이 승인일보다 빠릅니다', '승인 ' + s.approval_date + ' → 만료 ' + s.expiry_date, id);
+    }
+    if (s.expiry_date && s.expiry_date < today && !/종료/.test(s.status || '')) {
+      push('danger', '승인 만료', id + ' 승인 유효기간이 지났습니다', '만료 ' + s.expiry_date + ' — 지속심의 접수 여부를 확인하세요.', id);
+    }
+    var cr = s.cr || {};
+    if (cr.state === 'overdue') push('danger', '지속심의', id + ' 지속심의 예정일이 지났습니다', '예정 ' + cr.due + ' (' + cr.label + '). IRB 지속심의를 접수했는지 확인하세요.', id);
+    else if (cr.state === 'd30') push('warn', '지속심의', id + ' 지속심의 ' + cr.label + '입니다', '예정 ' + cr.due + ' — 30일 안입니다. 서류를 준비하세요.', id);
+    else if (cr.state === 'd60') push('info', '지속심의', id + ' 지속심의 ' + cr.label + '입니다', '예정 ' + cr.due + ' — 60일 안입니다.', id);
+    if (/승인/.test(s.status || '') && !s.approval_date && !s.cr_due_date) {
+      push('warn', '승인일', id + ' 승인일이 비어 지속심의 D-day를 계산할 수 없습니다', '승인일 또는 지속심의 예정일을 넣어 주세요.', id);
+    }
+    var people = String(s.researchers || '').split(/[,、\/]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (s.pi) people.push(s.pi);
+    people.forEach(function (n) {
+      var list = certMap[n] || [];
+      if (!list.length) push('warn', '수료증', n + ' 수료증이 등록되어 있지 않습니다', id + ' 참여 연구진입니다. 수료증 탭에 등록하세요.', id);
+      else if (list.filter(function (c) { return c.status && c.status.state === 'expired'; }).length) {
+        push('danger', '수료증', n + ' 수료증이 만료되었습니다', id + ' 참여 연구진입니다. 재이수 후 등록하세요.', id);
+      } else if (list.filter(function (c) { return c.status && c.status.state === 'soon'; }).length) {
+        push('warn', '수료증', n + ' 수료증이 30일 안에 만료됩니다', id + ' 제출 전에 갱신하세요.', id);
+      }
+    });
+    if (!s.target_n) push('info', '대상자 수', id + ' 대상자 수가 비어 있습니다', '신청서·계획서와 같은 값을 넣어 주세요.', id);
+    if (!s.budget) push('info', '연구비', id + ' 연구비가 비어 있습니다', '과제별 변수이므로 원문 확인 후 넣어 주세요.', id);
+    if (s.notes) {
+      var sub = scanText(s.notes, { kind: 'internal', certs: certs, today: today, people: people });
+      sub.findings.forEach(function (f) {
+        push(f.level, f.rule, id + ' 메모: ' + f.title, f.detail, f.evidence || id);
+      });
+    }
+  });
+  var seen = {}, uniq = [];
+  out.forEach(function (f) {
+    var k = f.rule + '|' + f.title;
+    if (seen[k]) return;
+    seen[k] = 1; uniq.push(f);
+  });
+  var counts = { danger: 0, warn: 0, info: 0 };
+  uniq.forEach(function (f) { counts[f.level] = (counts[f.level] || 0) + 1; });
+  return { findings: uniq, counts: counts };
+}
+/* ==== SCAN ENGINE END ==== */
+
+function scanFindingsHtml(res, title) {
+  var c = res.counts || {};
+  var cls = c.danger ? 'danger' : (c.warn ? 'warn' : 'ok');
+  var label = c.danger ? ('모순 ' + c.danger + '건') : (c.warn ? ('확인 ' + c.warn + '건') : '통과');
+  var h = '<div class="scan-head"><b>' + esc(title) + '</b>' +
+    '<span class="badge ' + cls + '">' + label + '</span>' +
+    '<span class="scan-sub">참고 ' + (c.info || 0) + '건</span></div>';
+  if (!res.findings.length) {
+    return h + '<div class="scan-ok">✓ 걸리는 항목이 없습니다. 연락처·기간·연구비·취약 피험자·동의·대상자 수·수료증 점검을 모두 통과했습니다.</div>';
+  }
+  h += res.findings.map(function (f) {
+    return '<div class="scan-item ' + f.level + '">' +
+      '<div class="scan-t"><span class="badge sm ' + (f.level === 'danger' ? 'danger' : (f.level === 'warn' ? 'warn' : 'gray')) + '">' + SCAN_LV[f.level] + '</span>' +
+      '<b>' + esc(f.title) + '</b><span class="scan-rule">' + esc(f.rule) + '</span></div>' +
+      (f.detail ? '<div class="scan-d">' + esc(f.detail) + '</div>' : '') +
+      (f.evidence ? '<div class="scan-e">근거: ' + esc(f.evidence) + '</div>' : '') +
+      '</div>';
+  }).join('');
+  return h;
+}
+function doScanText() {
+  var txt = ($('scanText').value || '');
+  if (!txt.trim()) { toast('문서 텍스트를 붙여넣어 주세요', 'err'); return; }
+  var kind = $('scanKind').value;
+  var sid = $('scanStudy').value;
+  var people = [];
+  (S.studies || []).forEach(function (s) {
+    if (sid && s.study_id !== sid) return;
+    if (s.pi) people.push(s.pi);
+    String(s.researchers || '').split(',').forEach(function (n) { n = n.trim(); if (n) people.push(n); });
+  });
+  var res = scanText(txt, { kind: kind, certs: certsOf(), today: todayStr(), people: people });
+  var kindLabel = kind === 'public' ? '대상자 노출 문서' : (kind === 'internal' ? '내부 행정 문서' : '공통');
+  $('scanOut').innerHTML = scanFindingsHtml(res, kindLabel + ' · ' + txt.replace(/\s/g, '').length + '자 스캔');
+}
+function doScanStudies() {
+  if (!(S.studies || []).length) { toast('등록된 연구가 없습니다', 'err'); return; }
+  var res = scanStudyData(S.studies, certsOf(), todayStr());
+  $('scanOut').innerHTML = scanFindingsHtml(res, '등록 과제 ' + S.studies.length + '건 전체');
+}
+function fillScanStudies() {
+  var sel = $('scanStudy');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">전체(연구진 합산)</option>' + ((S.boot && S.boot.studyIndex) || []).map(function (x) {
+    return '<option value="' + esc(x.study_id) + '">' + esc(x.study_id + ' · ' + (x.short_name || x.title || '')) + '</option>';
+  }).join('');
+}
+
+amLoad();
+amRenderBlocks();
+amRenderPreview();
 
 /* ============================================================ 스파크 ==== */
 (function () {
@@ -1456,6 +2604,8 @@ themeInit();
         irb_number: s.irb_number, pi: s.pi, sponsor: s.sponsor || '',
         budget_text: wonOf(s.budget) || s.budget || '', target_n: s.target_n,
         approval_date: s.approval_date, expiry_date: s.expiry_date, next_report_date: s.next_report_date,
+        cr_due_date: s.cr_due_date || '', cr: s.cr ? { due: s.cr.due, days: s.cr.days, label: s.cr.label, state: s.cr.state, basis: s.cr.basis } : null,
+        researchers: s.researchers || '',
         next: s.next ? { label: s.next.label, date: s.next.date, days: s.next.days } : null,
         open_actions: s.open_actions || 0, review_count: s.review_count || 0,
         open_list: (s.reviews || []).filter(function (r) { return !r.done; }).map(function (r) {
@@ -1466,6 +2616,7 @@ themeInit();
     return {
       app: 'IRB 커맨드 센터', today: b.today || '', role: b.me ? b.me.role : '',
       can_write: !!can.write, can_edit: !!can.edit, budget_visible: !!can.budget,
+      certs: (b.summary && b.summary.certs) || null, cr: (b.summary && b.summary.cr) || null,
       summary: b.summary || {}, studies: studies
     };
   }
