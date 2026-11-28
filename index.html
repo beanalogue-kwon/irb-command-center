@@ -68,10 +68,10 @@
     background:rgba(244,239,228,.06);border:1px solid rgba(244,239,228,.12);
     border-radius:12px;padding:12px 14px;margin-top:6px}
   .tip strong{color:var(--ivory);font-weight:600}
-  /* 새 창 열기 보조 버튼 (우하단) */
+  /* 새 창 열기 보조 버튼 (좌하단, 앱의 우하단 버튼과 겹치지 않게) */
   #rescue{
     position:fixed;z-index:30;
-    right:max(10px,env(safe-area-inset-right));
+    left:max(10px,env(safe-area-inset-left));
     bottom:calc(10px + env(safe-area-inset-bottom));
     display:flex;align-items:center;gap:6px;
     padding:7px 11px;border-radius:999px;
