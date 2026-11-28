@@ -1360,6 +1360,7 @@ themeInit();
     H.pop.classList.toggle('on', W.open);
     H.fab.setAttribute('aria-expanded', W.open ? 'true' : 'false');
     if (W.open) {
+      renderChips();
       if (!W.asked) { W.asked = true; loadSettings(); }
       if (W.view === 'chat') { setTimeout(function () { try { H.input.focus(); } catch (e) {} }, 60); }
       scrollEnd();
