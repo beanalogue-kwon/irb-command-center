@@ -924,7 +924,7 @@ function openStudy(id) {
   fillOptions($('sStatus'), (S.boot && S.boot.statuses) || [], s ? s.status : '준비중');
   $('sShort').value = s ? s.short_name : '';
   $('sIrb').value = s ? s.irb_number : '';
-  $('sPi').value = s ? s.pi : '권찬영';
+  $('sPi').value = s ? s.pi : ((S.me && S.me.name) || '');
   $('sVersion').value = s ? s.version : '';
   $('sSponsor').value = s ? (s.sponsor || '') : '';
   $('sBudget').value = s ? (s.budget || '') : '';
@@ -1203,9 +1203,9 @@ themeInit();
   var CFG = {
     app: 'irb2', name: '스파크', subtitle: 'IRB 시트로 답합니다',
     placeholder: '예: 미완료 보완사항',
-    intro: 'IRB_Master_DB를 기준으로 답합니다.\n키 없이도 "전체 요약", "미완료 보완", "IRB-2026-01 상태", "다음 마감"처럼 물어보세요.',
+    intro: 'IRB_Master_DB를 기준으로 답합니다.\n키 없이도 "전체 요약", "미완료 보완", "다음 마감", "연구 상태"처럼 물어보세요.',
     ruleHint: '내 권한 범위의 연구만 답합니다.',
-    chips: ['전체 요약', '미완료 보완', '다음 마감', 'IRB-2026-01 상태']
+    chips: ['전체 요약', '미완료 보완', '다음 마감']
   };
   if (window.__SKC__) return;
   window.__SKC__ = true;
@@ -1367,7 +1367,10 @@ themeInit();
   }
   function renderChips() {
     H.chips.innerHTML = '';
-    (CFG.chips || []).forEach(function (c) {
+    var list = (CFG.chips || []).slice();
+    var idx = (S.boot && S.boot.studyIndex) || [];
+    if (idx.length) list.push(idx[0].study_id + ' 상태');
+    list.forEach(function (c) {
       var b = ce('button', 'skc-chip');
       b.type = 'button';
       b.textContent = c;
