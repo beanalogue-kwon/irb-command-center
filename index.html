@@ -155,8 +155,9 @@ a{color:var(--accent-2);text-decoration:none}
 
 /* 스파크 */
 .skc-dock{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.skc-fab{width:52px;height:52px;border-radius:50%;border:1px solid rgba(94,234,212,.5);background:linear-gradient(135deg,#12253a,#0c1424);color:var(--accent);font-weight:900;font-size:18px;box-shadow:0 10px 24px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:inherit}
-body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9efff);color:#0b7a6a}
+.skc-fab{width:52px;height:52px;border-radius:50%;border:1px solid rgba(150,130,255,.55);background:linear-gradient(160deg,#f7f3ff,#e6dcff);color:var(--accent);font-weight:900;font-size:18px;box-shadow:0 10px 24px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:inherit;padding:2px;overflow:hidden}
+.skc-fab img,.skc-ava img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+body[data-theme="light"] .skc-fab{background:linear-gradient(160deg,#faf7ff,#ece4ff);color:#5b3fd6;border-color:rgba(150,130,255,.6)}
 .skc-fab:active{transform:scale(.95)}
 .skc-badge{max-width:270px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 11px;font-size:11.5px;color:var(--txt);box-shadow:var(--shadow);display:flex;gap:6px;align-items:flex-start;cursor:pointer}
 .skc-badge .t{flex:1;line-height:1.45}
@@ -164,7 +165,7 @@ body[data-theme="light"] .skc-fab{background:linear-gradient(135deg,#e8fbf6,#e9e
 .skc-pop{display:none;width:min(360px,92vw);height:min(520px,72vh);background:var(--bg-soft);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.5);overflow:hidden;flex-direction:column}
 .skc-pop.on{display:flex}
 .skc-head{display:flex;align-items:center;gap:8px;padding:10px 11px;border-bottom:1px solid var(--line);background:var(--card)}
-.skc-ava{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,rgba(94,234,212,.25),rgba(138,164,255,.25));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:var(--accent)}
+.skc-ava{width:28px;height:28px;border-radius:9px;background:#f4f0ff;border:1px solid rgba(150,130,255,.45);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:var(--accent);padding:1px;overflow:hidden}
 .skc-who{flex:1;min-width:0}
 .skc-ttl{font-size:13px;font-weight:800}
 .skc-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2392,7 +2393,7 @@ amRenderPreview();
     H.pop.setAttribute('aria-label', '스파크 미니 챗');
     H.pop.innerHTML =
       '<div class="skc-head">' +
-        '<span class="skc-ava" aria-hidden="true">스</span>' +
+        '<span class="skc-ava" aria-hidden="true"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEUAAABlH5381Z6ON8cgFEs6MCYUES3yl2hNFXABrKAFWGXeZ0z90AVkJTHYhu79883NdeqYNzKpTdnis4yoW1SiUCuEMbN9LsLGYiABxqzongisjXf96lMAfIN1VixmVFFLnZ8GAAAAIHRSTlMA/////2n//////////////////////////////////+6BC48AAAMmSURBVHjavZXZcqMwEEWRaLfEIosd7DjJ///l3NYCmEkeZ7rKLjD39C5cFP/JbmIEU1YpVe4WrhXLs9tFzrTI82hLvi7DRxydgODc3u/R48n97oDk8w4UGVh+B0QWjAYRD3dJeBiGi9jayMAyEYFOgGHofgAEIRuIAOyCoYt5ZfnRhDUmyhFIP5bLSX9UIe6X59x/OXSKYkohaFneoe/U0nWp/SmSVeWsX69XO+eUMAIug/4u4qHsDiBm9tS6bZ+qTK29kejuQykROokT5EPMSL4hb9t5XUsVAM6Zd0oBELfiQQhkjQjTC/5nKWYNQGqkNKXswhXaBXBQAwBLy9xGeyp1aqtKHymzLJe4SGQa5k1n/Uo7MFyAuKiKmoloeyUA3YxzsCrtXBgVFRlQxmgYk9qQlVPrqk6DO4DpB2ATQKUaKANx/ZvGpgFQI3ptnGrbzYUNeQOWsGQ0mQjwDP+yfdrYtk15nHcpbbFN608m6mG6b5+rCv6uAEE0hhMQ0reLx7efNrarLBXZCxCTNlrRtz6b4xA0b2uYvyTLJj43PMardK+NGaV91qb1ju8W5GM42OE63o8g4I/y4Ij3AvhjHKdpJ4zcg8qAVWm9JZyyEwLocSTaAcY5rvUIYEKbpYMHgCgAtK/9N1EGyHvBOZDGUSqa8WboJ6smzd7XtTjNAK5r9lazNMTkIypvkKZB5QngHeCaE6B4OgB5pWndOBQtQPX43LtUVY+69qiCm8bo/OZLAHMEHo89gq8eATDvgCBoYd84SPxnVYWOjvJdVBX06GqDVenPEawbjXH6F+tl5m5/Gd/mL1w72PuAmT/yLokdCfV6nuJfypwB53qYS4A5vbnFtJdwXzf0Lm0b930DK+LdjCnwSV9op/337DFxy/FQ+gi4uKnMpz8TMddIWWgC/FAqxG/bNofzjFJub/6LIuXRy19dhcnuterRYdIY/e0diCfFHIDr4wGCexI9XQEjmUujuIKJRCaLGqB/yE/vegDiz4QAwTKAauX28y8AajytZRKfgeAax9UYChEffKkZRRtTI3v4ld0OabGcixiO6up2KeLf2h9VfSv65r7i1QAAAABJRU5ErkJggg=="></span>' +
         '<div class="skc-who"><div class="skc-ttl">스파크</div><div class="skc-sub" id="skcSub">' + esc2(CFG.subtitle) + '</div></div>' +
         '<div class="skc-hb">' +
           '<button type="button" class="skc-icon" id="skcNew" title="새 대화">＋</button>' +
@@ -2413,7 +2414,7 @@ amRenderPreview();
     H.fab.type = 'button';
     H.fab.setAttribute('aria-label', '스파크에게 바로 묻기');
     H.fab.title = '스파크에게 바로 묻기';
-    H.fab.innerHTML = '<span aria-hidden="true">스</span>';
+    H.fab.innerHTML = '<img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAYFBMVEUAAABlH5381Z6ON8cgFEs6MCYUES3yl2hNFXABrKAFWGXeZ0z90AVkJTHYhu79883NdeqYNzKpTdnis4yoW1SiUCuEMbN9LsLGYiABxqzongisjXf96lMAfIN1VixmVFFLnZ8GAAAAIHRSTlMA/////2n//////////////////////////////////+6BC48AAAMmSURBVHjavZXZcqMwEEWRaLfEIosd7DjJ///l3NYCmEkeZ7rKLjD39C5cFP/JbmIEU1YpVe4WrhXLs9tFzrTI82hLvi7DRxydgODc3u/R48n97oDk8w4UGVh+B0QWjAYRD3dJeBiGi9jayMAyEYFOgGHofgAEIRuIAOyCoYt5ZfnRhDUmyhFIP5bLSX9UIe6X59x/OXSKYkohaFneoe/U0nWp/SmSVeWsX69XO+eUMAIug/4u4qHsDiBm9tS6bZ+qTK29kejuQykROokT5EPMSL4hb9t5XUsVAM6Zd0oBELfiQQhkjQjTC/5nKWYNQGqkNKXswhXaBXBQAwBLy9xGeyp1aqtKHymzLJe4SGQa5k1n/Uo7MFyAuKiKmoloeyUA3YxzsCrtXBgVFRlQxmgYk9qQlVPrqk6DO4DpB2ATQKUaKANx/ZvGpgFQI3ptnGrbzYUNeQOWsGQ0mQjwDP+yfdrYtk15nHcpbbFN608m6mG6b5+rCv6uAEE0hhMQ0reLx7efNrarLBXZCxCTNlrRtz6b4xA0b2uYvyTLJj43PMardK+NGaV91qb1ju8W5GM42OE63o8g4I/y4Ij3AvhjHKdpJ4zcg8qAVWm9JZyyEwLocSTaAcY5rvUIYEKbpYMHgCgAtK/9N1EGyHvBOZDGUSqa8WboJ6smzd7XtTjNAK5r9lazNMTkIypvkKZB5QngHeCaE6B4OgB5pWndOBQtQPX43LtUVY+69qiCm8bo/OZLAHMEHo89gq8eATDvgCBoYd84SPxnVYWOjvJdVBX06GqDVenPEawbjXH6F+tl5m5/Gd/mL1w72PuAmT/yLokdCfV6nuJfypwB53qYS4A5vbnFtJdwXzf0Lm0b930DK+LdjCnwSV9op/337DFxy/FQ+gi4uKnMpz8TMddIWWgC/FAqxG/bNofzjFJub/6LIuXRy19dhcnuterRYdIY/e0diCfFHIDr4wGCexI9XQEjmUujuIKJRCaLGqB/yE/vegDiz4QAwTKAauX28y8AajytZRKfgeAax9UYChEffKkZRRtTI3v4ld0OabGcixiO6up2KeLf2h9VfSv65r7i1QAAAABJRU5ErkJggg==">';
 
     H.badge = ce('div', 'skc-badge');
     H.badge.setAttribute('role', 'button');
