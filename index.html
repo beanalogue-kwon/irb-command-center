@@ -38,6 +38,8 @@ body{
 a{color:var(--accent-2);text-decoration:none}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0 8px;background:linear-gradient(180deg,var(--bg) 74%,rgba(0,0,0,0))}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand>div{min-width:0;overflow:hidden}
+.brand-title{display:block;overflow:hidden;text-overflow:ellipsis}
 .logo{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,rgba(94,234,212,.22),rgba(138,164,255,.22));border:1px solid var(--line);color:var(--accent)}
 .brand-title{font-size:14.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
 .brand-title span{color:var(--muted);font-weight:600}
@@ -47,8 +49,15 @@ a{color:var(--accent-2);text-decoration:none}
 .icon-btn:active{transform:scale(.96)}
 .icon-btn[hidden]{display:none}
 .icon-btn.install{color:var(--accent);border-color:rgba(94,234,212,.45);background:linear-gradient(135deg,rgba(94,234,212,.16),rgba(138,164,255,.16))}
-@media (max-width:480px){ .icon-btn.install .lbl{display:none} .icon-btn.install{padding:0 7px} }
-.mebadge{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;margin-right:2px}
+@media (max-width:480px){ .icon-btn.install .lbl{display:none} .icon-btn.install{padding:0 7px}
+  /* 좁은 화면에서는 설치 버튼 대신 잠금 화면의 '앱으로 설치'를 쓴다(헤더 공간 부족) */
+  #btnInstall{display:none !important} }
+.lock-install{margin-top:14px;width:100%;padding:9px 10px;border-radius:11px;border:1px dashed var(--line);
+  background:var(--bg-soft);color:var(--accent);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lock-install:hover{border-color:var(--accent)}
+.lock-install[hidden]{display:none}
+.mebadge{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;margin-right:2px;flex:0 0 auto}
+.mebadge b,.mebadge span{white-space:nowrap}
 .mebadge b{font-size:12px}
 .mebadge span{font-size:10px;color:var(--muted)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
@@ -285,6 +294,7 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
       <div class="hint" id="loginHint">관리자에게 받은 초기 접속코드를 넣으세요. 로그인 후 직접 바꿀 수 있습니다.</div>
     </div>
     <button type="button" class="btn primary block" id="btnLogin">로그인</button>
+    <button type="button" class="lock-install" id="btnInstallLock" hidden>⤓ 홈 화면에 앱으로 설치</button>
     <div class="errbox hidden" id="loginErr" style="margin-top:12px"></div>
   </div>
 </div>
@@ -2773,37 +2783,41 @@ window.__SKC_SUMMARY__ = function () {
 };
 </script>
 <script>
-/* PWA: 설치형 앱(standalone) + 정적 셸 오프라인 캐시. 크롬이 설치를 제안할 때만 헤더에 '설치' 칩을 띄운다. */
+/* PWA: 설치형 앱(standalone) + 정적 셸 오프라인 캐시.
+   크롬이 설치를 제안할 때만 헤더(넓은 화면)·잠금 화면(좁은 화면)에 설치 버튼을 띄운다. */
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
-  var btn = document.getElementById('btnInstall');
-  if (!btn) return;
+  var btns = [document.getElementById('btnInstall'), document.getElementById('btnInstallLock')]
+    .filter(function (el) { return !!el; });
+  if (!btns.length) return;
   var deferred = null;
   function isStandalone() {
     try {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     } catch (e) { return false; }
   }
-  if (isStandalone()) { btn.hidden = true; return; }
+  function hideAll() { btns.forEach(function (b) { b.hidden = true; b.disabled = false; }); }
+  if (isStandalone()) { hideAll(); return; }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    btn.hidden = false;
+    btns.forEach(function (b) { b.hidden = false; });
   });
-  btn.addEventListener('click', function () {
-    if (!deferred) return;
-    var d = deferred;
-    deferred = null;
-    btn.disabled = true;
-    var done = function () { btn.hidden = true; btn.disabled = false; };
-    d.prompt();
-    if (d.userChoice && d.userChoice.then) d.userChoice.then(done, done); else done();
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!deferred) return;
+      var d = deferred;
+      deferred = null;
+      b.disabled = true;
+      d.prompt();
+      if (d.userChoice && d.userChoice.then) d.userChoice.then(hideAll, hideAll); else hideAll();
+    });
   });
-  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; });
+  window.addEventListener('appinstalled', function () { deferred = null; hideAll(); });
 })();
 </script>
 </body>
