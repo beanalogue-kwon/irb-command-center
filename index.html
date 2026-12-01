@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IRB 커맨드 센터">
+<meta name="application-name" content="IRB 커맨드 센터">
+<meta name="description" content="S&R Lab IRB 연구 심의·보완·수료 관리.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>S&R Lab · IRB 커맨드 센터</title>
 <style>
 :root{
@@ -36,6 +45,9 @@ a{color:var(--accent-2);text-decoration:none}
 .top-actions{display:flex;gap:5px;align-items:center}
 .icon-btn{height:32px;min-width:32px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:12px;display:flex;align-items:center;justify-content:center;font-family:inherit;gap:4px}
 .icon-btn:active{transform:scale(.96)}
+.icon-btn[hidden]{display:none}
+.icon-btn.install{color:var(--accent);border-color:rgba(94,234,212,.45);background:linear-gradient(135deg,rgba(94,234,212,.16),rgba(138,164,255,.16))}
+@media (max-width:480px){ .icon-btn.install .lbl{display:none} .icon-btn.install{padding:0 7px} }
 .mebadge{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;margin-right:2px}
 .mebadge b{font-size:12px}
 .mebadge span{font-size:10px;color:var(--muted)}
@@ -292,6 +304,7 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
       <button type="button" class="icon-btn" id="btnPin" title="접속코드 변경">🔑</button>
       <button type="button" class="icon-btn" id="btnTheme" title="테마">◐</button>
       <button type="button" class="icon-btn" id="btnRefresh" title="새로고침">⟳</button>
+      <button type="button" class="icon-btn install" id="btnInstall" title="앱 설치" aria-label="앱 설치" hidden>⤓<span class="lbl"> 설치</span></button>
       <button type="button" class="icon-btn" id="btnLogout" title="로그아웃">⏏</button>
     </div>
   </header>
@@ -2758,6 +2771,40 @@ window.__SKC_SUMMARY__ = function () {
   if (s.nearest) out += ' · ' + s.nearest.study_id + ' ' + (s.nearest.days === 0 ? 'D-DAY' : (s.nearest.days > 0 ? 'D-' + s.nearest.days : 'D+' + (-s.nearest.days)));
   return out;
 };
+</script>
+<script>
+/* PWA: 설치형 앱(standalone) + 정적 셸 오프라인 캐시. 크롬이 설치를 제안할 때만 헤더에 '설치' 칩을 띄운다. */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+  var btn = document.getElementById('btnInstall');
+  if (!btn) return;
+  var deferred = null;
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  if (isStandalone()) { btn.hidden = true; return; }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    var d = deferred;
+    deferred = null;
+    btn.disabled = true;
+    var done = function () { btn.hidden = true; btn.disabled = false; };
+    d.prompt();
+    if (d.userChoice && d.userChoice.then) d.userChoice.then(done, done); else done();
+  });
+  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; });
+})();
 </script>
 </body>
 </html>
