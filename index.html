@@ -95,6 +95,7 @@ a{color:var(--accent-2);text-decoration:none}
 .btn.block{width:100%;padding:12px;font-size:14px;border-radius:12px}
 .btn.tiny{padding:5px 9px;font-size:11.5px;border-radius:9px;white-space:nowrap}
 .btn[disabled]{opacity:.55}
+.btn[aria-disabled="true"]{opacity:.5}
 .badge{border:1px solid transparent;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap;font-family:inherit;flex:0 0 auto}
 .badge.sm{padding:2px 7px;font-size:10.5px}
 .badge.type-정규심의{background:rgba(138,164,255,.18);color:var(--accent-2);border-color:rgba(138,164,255,.35)}
@@ -481,7 +482,7 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
         <input type="text" id="hwpLink" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view 또는 …/drive/folders/…">
         <div class="hint" id="hwpLinkHint">링크를 붙이면 바로 열 수 있는지 확인해 드립니다.</div>
       </div>
-      <div class="st-actions"><button type="button" class="btn" id="btnHwpOpen" disabled>이음오피스에서 바로 열기</button>
+      <div class="st-actions"><a class="btn" id="btnHwpOpen" target="_blank" rel="noopener" aria-disabled="true">이음오피스에서 바로 열기</a>
         <button type="button" class="btn ghost" id="btnHwpClear">지우기</button></div>
     </div>
     <div class="card">
@@ -1163,7 +1164,7 @@ function renderUsers() {
   if (!(S.boot && S.boot.can && S.boot.can.admin)) { el.innerHTML = ''; return; }
   if (!users.length) { el.innerHTML = '<div class="empty">등록된 사용자가 없습니다.</div>'; return; }
   el.innerHTML = users.map(function (u) {
-    var studies = (u.allowed_studies === 'ALL') ? '전체 연구' : u.allowed_studies.split(',').join(', ');
+    var studies = (u.allowed_studies === 'ALL') ? '전체 연구' : String(u.allowed_studies || '').split(',').join(', ');
     return '<div class="urow">' +
       '<div class="u-main">' +
         '<div class="u-name">' + esc(u.name) + roleBadge(u.role) +
@@ -1244,7 +1245,7 @@ function openUser(id) {
   var u = null;
   (S.users || []).forEach(function (x) { if (x.user_id === id) u = x; });
   S.modalUserId = u ? u.user_id : null;
-  S.editStudies = (u && u.allowed_studies !== 'ALL') ? u.allowed_studies.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+  S.editStudies = (u && u.allowed_studies && u.allowed_studies !== 'ALL') ? u.allowed_studies.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
   $('userTitle').textContent = u ? ('연구자 수정 · ' + u.user_id) : '연구자 추가';
   $('userSub').textContent = u ? '역할·허용 연구·상태를 바꿉니다. PIN은 아래 버튼으로 따로 재설정하세요.' : '이메일·역할·허용 연구를 정하면 그 사람이 로그인해 쓸 수 있습니다.';
   $('uName').value = u ? u.name : '';
@@ -2537,17 +2538,19 @@ function hwpDeepLink(kind, id, name) {
   return HWP_BASE + '?open=' + encodeURIComponent(id) + (name ? '&name=' + encodeURIComponent(name) : '') + '&from=irb';
 }
 function hwpParseHint() {
-  var btn = $('btnHwpOpen'), hint = $('hwpLinkHint');
-  if (!btn || !hint) return;
+  var a = $('btnHwpOpen'), hint = $('hwpLinkHint');
+  if (!a || !hint) return;
   var t = driveTarget($('hwpLink') ? $('hwpLink').value : '');
   if (!t) {
-    btn.disabled = true;
-    btn.textContent = '이음오피스에서 바로 열기';
+    a.setAttribute('aria-disabled', 'true');
+    a.removeAttribute('href');
+    a.textContent = '이음오피스에서 바로 열기';
     hint.textContent = '링크를 붙이면 바로 열 수 있는지 확인해 드립니다.';
     return;
   }
-  btn.disabled = false;
-  btn.textContent = t.type === 'folder' ? '이음오피스에서 이 폴더 열기' : '이음오피스에서 이 문서 열기';
+  a.removeAttribute('aria-disabled');
+  a.setAttribute('href', hwpDeepLink(t.type, t.id, ''));
+  a.textContent = t.type === 'folder' ? '이음오피스에서 이 폴더 열기' : '이음오피스에서 이 문서 열기';
   hint.innerHTML = (t.type === 'folder' ? '<b>폴더</b>' : '<b>문서</b>') + ' ID <code>' + esc(t.id) + '</code> — 공유문서함(S&amp;R_HWP_공유문서함) 안의 것이면 링크 한 번으로 바로 열립니다.';
 }
 function hwpOpenLink() {
@@ -2706,7 +2709,6 @@ function rpLoad() {
       if (o && o.blocks) RP = { title: o.title || '', irb: o.irb || '', date: o.date || '', doc: o.doc || '', blocks: o.blocks };
     }
   } catch (e) {}
-  if (!RP.date) RP.date = todayStr();
   rpNorm();
 }
 function rpSave() { try { localStorage.setItem(RP_KEY, JSON.stringify(RP)); } catch (e) {} }
@@ -2913,10 +2915,16 @@ function rpDownloadDocx() {
   var blob = new Blob([rpDocxBytes()], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   if (downloadBlob(blob, '심의답변서_' + v5Stamp() + '.docx')) toast('DOCX 파일을 저장했습니다 — 한글/워드에서 열어 확인하세요');
 }
+function rpDefaults() {
+  if (!RP.date) { RP.date = todayStr(); rpSave(); }
+  if ($('rpDate') && !$('rpDate').value) $('rpDate').value = RP.date;
+  rpRenderPreview();
+}
 function fillRpStudy() {
   var sel = $('rpStudy');
   if (!sel) return;
   v5FillSelect(sel, S.studies || [], sel.value, '과제에서 채우기');
+  rpDefaults();
 }
 function rpFillStudy() {
   var sel = $('rpStudy');
@@ -2931,7 +2939,7 @@ function rpFillStudy() {
 /* ============================ 4) 제출 서류 무결성 검사 (Submission) ===== */
 var SUB_DOCS = [
   { key: 'plan', name: '연구계획서', keys: ['계획서', '연구계획'], req: true },
-  { key: 'icf', name: '피험자 설명문·동의서', keys: ['동의서', '설명문', 'icf'], req: true },
+  { key: 'icf', name: '피험자 설명문·동의서', keys: ['동의서', '설명문', 'icf'], excl: ['개인정보'], req: true },
   { key: 'crf', name: '증례기록지(CRF)', keys: ['증례기록', '사례기록', 'crf'], req: true },
   { key: 'app', name: '연구심의 신청서', keys: ['신청서', '심의신청'], req: true },
   { key: 'pledge', name: '연구자 서약서', keys: ['서약서'], req: true },
@@ -3040,6 +3048,7 @@ function subFileCheck(rows, s, filesText) {
   SUB_DOCS.forEach(function (d) {
     var hits = [];
     files.forEach(function (f, i) {
+      for (var x = 0; x < (d.excl || []).length; x++) { if (lower[i].indexOf(d.excl[x]) >= 0) return; }
       for (var k = 0; k < d.keys.length; k++) { if (lower[i].indexOf(d.keys[k]) >= 0) { hits.push(f); return; } }
     });
     var need = d.req || (d.whenChange && isChange);
@@ -3104,7 +3113,9 @@ if ($('btnDiffRun')) $('btnDiffRun').addEventListener('click', function () { dfR
 if ($('btnDiffAppend')) $('btnDiffAppend').addEventListener('click', function () { dfRun(true); });
 if ($('btnDiffClear')) $('btnDiffClear').addEventListener('click', dfClear);
 if ($('hwpLink')) $('hwpLink').addEventListener('input', hwpParseHint);
-if ($('btnHwpOpen')) $('btnHwpOpen').addEventListener('click', hwpOpenLink);
+if ($('btnHwpOpen')) $('btnHwpOpen').addEventListener('click', function (e) {
+  if (!driveTarget($('hwpLink') ? $('hwpLink').value : '')) { e.preventDefault(); toast('드라이브 파일·폴더 링크를 붙여 주세요', 'err'); }
+});
 if ($('btnHwpClear')) $('btnHwpClear').addEventListener('click', function () { $('hwpLink').value = ''; hwpParseHint(); });
 if ($('hwpStudy')) $('hwpStudy').addEventListener('change', renderHwpStudy);
 if ($('rpStudy')) $('rpStudy').addEventListener('change', rpFillStudy);
