@@ -470,7 +470,7 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
   <section id="tab-scan" class="hidden">
     <div class="card">
       <div class="sec-head"><h2>🔗 이음오피스 연동</h2><span class="badge sm gray">랩 문서실</span></div>
-      <div class="empty" style="padding-top:0">제출 서류(.hwp·.hwpx)를 브라우저에서 바로 열어 고치고 서명합니다. 문서실은 <b>S&amp;R_HWP_공유문서함</b> 안의 문서를 링크 한 번으로 열고, 그 밖의 문서는 문서실에서 드라이브 문서함으로 열어야 합니다.</div>
+      <div class="empty" style="padding-top:0">제출 서류(.hwp·.hwpx)를 브라우저에서 바로 열어 고치고 서명합니다. 문서실은 <b>S&amp;R_HWP_공유문서함</b> 안의 문서만 링크 한 번으로 열고, 공유문서함 밖 문서는 열지 않습니다.</div>
       <div class="st-actions" style="margin-bottom:10px">
         <a class="btn primary" id="btnHwpRoom" href="https://beanalogue.github.io/hwp-web/?from=irb" target="_blank" rel="noopener">✍️ 이음오피스 문서실 열기</a>
       </div>
@@ -2576,7 +2576,7 @@ function renderHwpStudy() {
   var t = driveTarget(s.drive_folder_url);
   var h = '<a href="' + esc(s.drive_folder_url) + '" target="_blank" rel="noopener">📁 드라이브 폴더 열기</a>';
   if (t && t.type === 'folder') h += ' · <a href="' + esc(hwpDeepLink('folder', t.id, '')) + '" target="_blank" rel="noopener">✍️ 이음오피스에서 이 폴더 열기</a>';
-  h += '<div style="margin-top:4px">이음오피스는 공유문서함 안의 폴더·문서를 바로 엽니다. 다른 위치의 폴더면 문서실에서 드라이브 문서함으로 여세요.</div>';
+  h += '<div style="margin-top:4px">이음오피스는 공유문서함 안의 폴더·문서를 엽니다. 공유문서함 밖 폴더는 문서실이 열지 않으니, 그런 폴더는 공유문서함으로 옮겨 두면 다음부터 링크 한 번으로 열립니다.</div>';
   box.innerHTML = h;
 }
 
