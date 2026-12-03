@@ -230,6 +230,32 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
 .skc-typing i:nth-child(2){animation-delay:.15s}
 .skc-typing i:nth-child(3){animation-delay:.3s}
 @keyframes skb{0%,60%,100%{opacity:.3}30%{opacity:1}}
+/* v5: 제출 검사 · 심의 답변서 · 자동 비교 */
+.chk-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.chk-row:first-child{border-top:none}
+.chk-mark{flex:0 0 auto;width:16px;font-weight:900}
+.chk-row.ok .chk-mark{color:var(--ok)}
+.chk-row.miss .chk-mark{color:var(--danger)}
+.chk-row.opt .chk-mark{color:var(--muted)}
+.chk-main{flex:1;min-width:0}
+.chk-name{font-weight:750}
+.chk-files{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all}
+.xtab{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.xtab table{border-collapse:collapse;width:100%;font-size:11.5px}
+.xtab th,.xtab td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}
+.xtab th{background:var(--card-hi);font-weight:800;white-space:nowrap}
+.xtab td.mis{color:var(--danger);font-weight:700}
+.xtab td.same{color:var(--ok)}
+.xslot{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:9px;background:var(--bg-soft)}
+.xslot .field:last-child{margin-bottom:0}
+.rp-block{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:9px;background:var(--bg-soft)}
+.tinytxt{font-size:11px;color:var(--muted);line-height:1.6}
+.rp-tbl td{font-size:10.5px}
+.rp-num{text-align:center;font-weight:800;color:#111}
+.rp-where{font-size:9.5px;color:#444;margin-top:4px;border-top:1px dashed #bbb;padding-top:3px}
+.verdict{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.hint code{background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:10.5px;word-break:break-all}
+.sub-head{font-size:12.5px;font-weight:750;margin:2px 0 4px}
 /* v4: 수료증 · 지속심의 */
 .crt{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .crt:first-child{border-top:none;padding-top:2px}
@@ -324,7 +350,8 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
     <button type="button" class="tabbtn" data-tab="hist">📋 심의/보완 이력</button>
     <button type="button" class="tabbtn" data-tab="cert">🎓 수료증</button>
     <button type="button" class="tabbtn" data-tab="amend">📝 변경대비표</button>
-    <button type="button" class="tabbtn" data-tab="scan">🔍 모순 스캔</button>
+    <button type="button" class="tabbtn" data-tab="reply">✍️ 심의 답변서</button>
+    <button type="button" class="tabbtn" data-tab="scan">🧾 제출 검사</button>
     <button type="button" class="tabbtn hidden" data-tab="admin" id="tabAdmin">🔐 권한 관리</button>
   </nav>
 
@@ -368,6 +395,21 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
 
   <section id="tab-amend" class="hidden">
     <div class="card">
+      <div class="sec-head"><h2>⚡ 자동 비교 (Diff)</h2><div class="grow"></div>
+        <button type="button" class="btn tiny ghost" id="btnDiffClear">지우기</button></div>
+      <div class="empty" style="padding-top:0">수정 전·후 문서의 <b>글자</b>를 붙여넣으면 문장 단위로 견주어 <b>바뀐 곳만</b> 변경대비표 항목으로 만듭니다. 추가한 글자는 자동으로 <b>{+ … +}</b>로 감싸 푸르게 표시됩니다.</div>
+      <div class="two">
+        <div class="field"><label>수정 전 (기존 승인본)</label><textarea id="dfBefore" style="min-height:120px" placeholder="기존 연구계획서·동의서의 글자를 그대로 붙여넣기"></textarea></div>
+        <div class="field"><label>수정 후 (개정본)</label><textarea id="dfAfter" style="min-height:120px" placeholder="고친 문서의 글자를 그대로 붙여넣기"></textarea></div>
+      </div>
+      <div class="st-actions" style="margin-bottom:8px">
+        <button type="button" class="btn primary" id="btnDiffRun">자동 비교 → 항목 만들기</button>
+        <button type="button" class="btn ghost" id="btnDiffAppend">기존 항목 뒤에 붙이기</button>
+        <label class="tinytxt" style="display:inline-flex;align-items:center;gap:5px;margin-left:2px"><input type="checkbox" id="dfIgnoreSpace" checked style="width:auto"> 공백 무시</label>
+      </div>
+      <div id="dfSummary" class="tinytxt"></div>
+    </div>
+    <div class="card">
       <div class="sec-head"><h2>📝 변경대비표 생성기</h2><div class="grow"></div>
         <button type="button" class="btn tiny ghost" id="btnAmendSample">예시</button>
         <button type="button" class="btn tiny ghost" id="btnAmendClear">초기화</button></div>
@@ -390,7 +432,69 @@ body[data-theme="light"] .skc-fab{background:none;border:0 solid transparent;col
     </div>
   </section>
 
+  <section id="tab-reply" class="hidden">
+    <div class="card">
+      <div class="sec-head"><h2>✍️ 심의의견에 대한 답변서</h2><div class="grow"></div>
+        <button type="button" class="btn tiny ghost" id="btnRpSample">예시</button>
+        <button type="button" class="btn tiny ghost" id="btnRpClear">초기화</button></div>
+      <div class="empty" style="padding-top:0"><b>심의의견 | 답변 및 수정내용</b> 2단 표를 만듭니다. 심의결과 통지서의 의견을 붙여넣어 자동으로 나누거나, 변경대비표의 [시정 사항]·[연구자 의견]을 그대로 가져올 수 있습니다.</div>
+      <div class="field"><label>과제에서 채우기 (선택)</label><select id="rpStudy"></select></div>
+      <div class="field"><label>연구제목</label><input type="text" id="rpTitle" placeholder="신청서·승인통지서의 정확한 표기"></div>
+      <div class="two">
+        <div class="field"><label>IRB 접수·승인번호</label><input type="text" id="rpIrb" placeholder="예: DEUONP_HBDT_01_EXP"></div>
+        <div class="field"><label>제출일</label><input type="date" id="rpDate"></div>
+      </div>
+      <div class="field"><label>문서 표기 (선택)</label><input type="text" id="rpDoc" placeholder="예: 보완답변서 1차"></div>
+    </div>
+    <div id="rpBlocks"></div>
+    <div class="st-actions" style="margin:0 0 12px">
+      <button type="button" class="btn" id="btnRpAdd">＋ 의견 항목 추가</button>
+      <button type="button" class="btn ghost" id="btnRpFromAmend">변경대비표에서 가져오기</button>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h2>미리보기</h2><div class="grow"></div>
+        <button type="button" class="btn tiny" id="btnRpCopy">표 복사</button>
+        <button type="button" class="btn tiny" id="btnRpDocx">DOCX</button></div>
+      <div class="am-wrap" id="rpPreview"></div>
+      <div class="empty" style="padding-bottom:0">한글에 붙여넣을 때는 <b>표 복사</b> → 한글에서 <b>Ctrl+V</b>. 서식이 필요하면 <b>DOCX</b>를 내려받아 열어 주세요.</div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h2>심의의견 붙여넣어 나누기</h2></div>
+      <div class="empty" style="padding-top:0">IRB 심의결과 통지서의 의견을 그대로 붙여넣고 <b>나누어 넣기</b>를 누르면 번호(1. 2. ① -)·빈 줄 기준으로 항목을 나눠 답변 칸을 만듭니다.</div>
+      <div class="field"><textarea id="rpPaste" style="min-height:110px" placeholder="1. 대상자 연령 기준이 신청서와 계획서에서 다릅니다.&#10;2. 동의서에 개인정보 보유기간이 빠져 있습니다."></textarea></div>
+      <div class="st-actions"><button type="button" class="btn" id="btnRpSplit">나누어 넣기</button></div>
+    </div>
+  </section>
+
   <section id="tab-scan" class="hidden">
+    <div class="card">
+      <div class="sec-head"><h2>🔗 이음오피스 연동</h2><span class="badge sm gray">랩 문서실</span></div>
+      <div class="empty" style="padding-top:0">제출 서류(.hwp·.hwpx)를 브라우저에서 바로 열어 고치고 서명합니다. 문서실은 <b>S&amp;R_HWP_공유문서함</b> 안의 문서를 링크 한 번으로 열고, 그 밖의 문서는 문서실에서 드라이브 문서함으로 열어야 합니다.</div>
+      <div class="st-actions" style="margin-bottom:10px">
+        <a class="btn primary" id="btnHwpRoom" href="https://beanalogue.github.io/hwp-web/?from=irb" target="_blank" rel="noopener">✍️ 이음오피스 문서실 열기</a>
+      </div>
+      <div class="field"><label>과제 폴더로 열기 (선택)</label>
+        <select id="hwpStudy"></select>
+        <div id="hwpStudyBox" class="tinytxt" style="margin-top:6px"></div>
+      </div>
+      <div class="field"><label>드라이브 파일·폴더 링크 붙여넣기</label>
+        <input type="text" id="hwpLink" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view 또는 …/drive/folders/…">
+        <div class="hint" id="hwpLinkHint">링크를 붙이면 바로 열 수 있는지 확인해 드립니다.</div>
+      </div>
+      <div class="st-actions"><button type="button" class="btn" id="btnHwpOpen" disabled>이음오피스에서 바로 열기</button>
+        <button type="button" class="btn ghost" id="btnHwpClear">지우기</button></div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h2>🧾 제출 서류 무결성 검사</h2><span class="badge sm gray">브라우저 안 · 무료</span></div>
+      <div class="empty" style="padding-top:0">제출 직전에 <b>연구과제명·책임연구자·날짜·버전·필수 서류</b>가 서로 맞는지 봅니다. 과제를 고르면 시트 정보로 기본 점검을 하고, 문서 글자나 폴더 파일명을 붙여넣으면 그 문서까지 대조합니다.</div>
+      <div class="field"><label>과제</label><select id="subStudy"></select></div>
+      <div class="field"><label>문서 글자 붙여넣기 (선택)</label><textarea id="subText" style="min-height:110px" placeholder="신청서·계획서·동의서의 글자를 붙여넣으면 제목·책임연구자·버전·승인일이 등록 정보와 맞는지 봅니다."></textarea></div>
+      <div class="field"><label>드라이브 파일명 목록 (선택)</label><textarea id="subFiles" style="min-height:88px" placeholder="과제 폴더의 파일 이름을 한 줄씩 붙여넣으세요. 필수 서류가 빠졌는지 찾아냅니다."></textarea>
+        <div class="hint">드라이브에서 파일을 모두 선택(Ctrl+A)해 이름을 복사하면 한 줄씩 붙습니다.</div></div>
+      <div class="st-actions"><button type="button" class="btn primary" id="btnSubRun">검사하기</button>
+        <button type="button" class="btn ghost" id="btnSubClear">지우기</button></div>
+      <div id="subOut" style="margin-top:12px"></div>
+    </div>
     <div class="card">
       <div class="sec-head"><h2>🔍 문서 모순 스캔</h2><span class="badge sm gray">규칙 기반 · 비용 0원</span></div>
       <div class="empty" style="padding-top:0">문서 텍스트를 붙여넣고 스캔하면 연락처 혼용·이메일·연구기간·연구비 합계·취약 피험자·동의 방식·대상자 수·수료증을 즉시 대조합니다. 브라우저 안에서만 계산하고 서버로 보내지 않습니다.</div>
@@ -818,6 +922,9 @@ function renderAll() {
   renderUsers();
   renderTabs();
   fillScanStudies();
+  fillSubStudy();
+  fillHwpStudy();
+  fillRpStudy();
   if (!$('amPreview').innerHTML) { amNorm(); amRenderBlocks(); amRenderPreview(); }
 }
 
@@ -831,6 +938,7 @@ function renderTabs() {
   $('tab-hist').classList.toggle('hidden', S.tab !== 'hist');
   $('tab-cert').classList.toggle('hidden', S.tab !== 'cert');
   $('tab-amend').classList.toggle('hidden', S.tab !== 'amend');
+  $('tab-reply').classList.toggle('hidden', S.tab !== 'reply');
   $('tab-scan').classList.toggle('hidden', S.tab !== 'scan');
   $('tab-admin').classList.toggle('hidden', S.tab !== 'admin' || !(S.boot && S.boot.can && S.boot.can.admin));
 }
@@ -1311,6 +1419,7 @@ document.addEventListener('click', function (e) {
   if (act === 'go-cert') { S.tab = 'cert'; renderTabs(); renderCerts(); return; }
   if (act === 'am-del') { amDelBlock(Number(el.getAttribute('data-i'))); return; }
   if (act === 'am-mark') { amMarkAdded(Number(el.getAttribute('data-i'))); return; }
+  if (act === 'rp-del') { rpDelBlock(Number(el.getAttribute('data-i'))); return; }
   if (act === 'hfilter') { S.hfilter = el.getAttribute('data-v'); renderHist(); return; }
   if (act === 'toggle') { var id = el.getAttribute('data-id'); S.open[id] = !S.open[id]; renderList(); return; }
   if (act === 'open-status') { openStatus(el.getAttribute('data-id')); return; }
@@ -2370,6 +2479,663 @@ function fillScanStudies() {
 amLoad();
 amRenderBlocks();
 amRenderPreview();
+
+/* ==================================================== v5 공통 도우미 ====== */
+function v5Norm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+function v5Cut(s, n) { var t = String(s == null ? '' : s).trim(); return t.length > n ? t.slice(0, n) + '…' : t; }
+function v5Stamp() { var d = new Date(); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+function v5FillSelect(sel, list, cur, blankLabel) {
+  if (!sel) return;
+  var keep = cur || sel.value || '';
+  sel.innerHTML = '<option value="">' + (blankLabel || '과제 고르기') + '</option>' + (list || []).map(function (s) {
+    return '<option value="' + esc(s.study_id) + '">' + esc(s.study_id + ' · ' + (s.short_name || v5Cut(s.title, 26) || '')) + '</option>';
+  }).join('');
+  if (keep) sel.value = keep;
+}
+function v5CopyRich(html, plain, okMsg) {
+  function fallback() {
+    var box = document.createElement('div');
+    box.setAttribute('contenteditable', 'true');
+    box.style.position = 'fixed'; box.style.left = '-9999px'; box.style.top = '0';
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    try {
+      var r = document.createRange(); r.selectNodeContents(box);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = document.execCommand('copy');
+      toast(ok ? okMsg : '복사에 실패했습니다. DOCX를 내려받아 열어 주세요', ok ? '' : 'err');
+    } catch (e) { toast('복사에 실패했습니다. DOCX를 내려받아 열어 주세요', 'err'); }
+    document.body.removeChild(box);
+  }
+  try {
+    if (navigator.clipboard && window.ClipboardItem && window.Blob) {
+      navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([plain], { type: 'text/plain' })
+      })]).then(function () { toast(okMsg); }, fallback);
+      return;
+    }
+  } catch (e) {}
+  fallback();
+}
+
+/* ======================================= 1) 이음오피스(hwp-web) 연결 ====== */
+var HWP_BASE = 'https://beanalogue.github.io/hwp-web/';
+
+function driveTarget(u) {
+  var s = String(u == null ? '' : u).trim();
+  if (!s) return null;
+  var m = s.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/) || s.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if (m) return { type: 'file', id: m[1] };
+  m = s.match(/\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/) || s.match(/[?&]folderId=([A-Za-z0-9_-]{10,})/);
+  if (m) return { type: 'folder', id: m[1] };
+  if (/^[A-Za-z0-9_-]{20,}$/.test(s)) return { type: 'file', id: s };
+  return null;
+}
+function hwpDeepLink(kind, id, name) {
+  if (kind === 'folder') return HWP_BASE + '?folder=' + encodeURIComponent(id) + '&from=irb';
+  return HWP_BASE + '?open=' + encodeURIComponent(id) + (name ? '&name=' + encodeURIComponent(name) : '') + '&from=irb';
+}
+function hwpParseHint() {
+  var btn = $('btnHwpOpen'), hint = $('hwpLinkHint');
+  if (!btn || !hint) return;
+  var t = driveTarget($('hwpLink') ? $('hwpLink').value : '');
+  if (!t) {
+    btn.disabled = true;
+    btn.textContent = '이음오피스에서 바로 열기';
+    hint.textContent = '링크를 붙이면 바로 열 수 있는지 확인해 드립니다.';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = t.type === 'folder' ? '이음오피스에서 이 폴더 열기' : '이음오피스에서 이 문서 열기';
+  hint.innerHTML = (t.type === 'folder' ? '<b>폴더</b>' : '<b>문서</b>') + ' ID <code>' + esc(t.id) + '</code> — 공유문서함(S&amp;R_HWP_공유문서함) 안의 것이면 링크 한 번으로 바로 열립니다.';
+}
+function hwpOpenLink() {
+  var t = driveTarget($('hwpLink') ? $('hwpLink').value : '');
+  if (!t) { toast('드라이브 파일·폴더 링크를 붙여 주세요', 'err'); return; }
+  window.open(hwpDeepLink(t.type, t.id, ''), '_blank', 'noopener');
+}
+function fillHwpStudy() {
+  var sel = $('hwpStudy');
+  if (!sel) return;
+  v5FillSelect(sel, (S.studies || []).filter(function (s) { return s.drive_folder_url; }), sel.value, '과제 폴더 고르기');
+  renderHwpStudy();
+}
+function renderHwpStudy() {
+  var box = $('hwpStudyBox');
+  if (!box) return;
+  var id = $('hwpStudy') ? $('hwpStudy').value : '';
+  var s = id ? findStudy(id) : null;
+  if (!s || !s.drive_folder_url) {
+    box.innerHTML = '드라이브 폴더가 등록된 과제를 고르면 그 폴더를 이음오피스에서 바로 열 수 있게 해 드립니다.';
+    return;
+  }
+  var t = driveTarget(s.drive_folder_url);
+  var h = '<a href="' + esc(s.drive_folder_url) + '" target="_blank" rel="noopener">📁 드라이브 폴더 열기</a>';
+  if (t && t.type === 'folder') h += ' · <a href="' + esc(hwpDeepLink('folder', t.id, '')) + '" target="_blank" rel="noopener">✍️ 이음오피스에서 이 폴더 열기</a>';
+  h += '<div style="margin-top:4px">이음오피스는 공유문서함 안의 폴더·문서를 바로 엽니다. 다른 위치의 폴더면 문서실에서 드라이브 문서함으로 여세요.</div>';
+  box.innerHTML = h;
+}
+
+/* ============================================ 2) 자동 비교 (Diff) ========= */
+function dfSentences(text) {
+  var s = String(text == null ? '' : text).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
+  var out = [], buf = '';
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i];
+    if (ch === '\n') { if (buf.trim()) out.push(buf.trim()); buf = ''; continue; }
+    buf += ch;
+    if ('.!?。'.indexOf(ch) >= 0) {
+      var nx = s[i + 1] || '';
+      if ((nx === '' || /\s/.test(nx)) && buf.trim().length >= 6) { out.push(buf.trim()); buf = ''; }
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
+}
+function dfOps(a, b) {
+  var n = a.length, m = b.length, W = m + 1, i, j;
+  var dp = new Int32Array((n + 1) * W);
+  for (i = n - 1; i >= 0; i--) {
+    for (j = m - 1; j >= 0; j--) {
+      dp[i * W + j] = a[i] === b[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+    }
+  }
+  var ops = [], x = 0, y = 0;
+  while (x < n && y < m) {
+    if (a[x] === b[y]) { ops.push({ t: '=', ai: x, bj: y }); x++; y++; }
+    else if (dp[(x + 1) * W + y] >= dp[x * W + y + 1]) { ops.push({ t: '-', ai: x }); x++; }
+    else { ops.push({ t: '+', bj: y }); y++; }
+  }
+  while (x < n) { ops.push({ t: '-', ai: x }); x++; }
+  while (y < m) { ops.push({ t: '+', bj: y }); y++; }
+  return ops;
+}
+function dfMark(before, after) {
+  var a = String(before == null ? '' : before), b = String(after == null ? '' : after);
+  if (a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim()) return '';
+  if (a.trim() === b.trim()) return '';
+  var A = a.split(/(\s+)/).filter(function (x) { return x !== ''; });
+  var B = b.split(/(\s+)/).filter(function (x) { return x !== ''; });
+  if (A.length * B.length > 250000) return '{+' + b.trim() + '+}';
+  var ops = dfOps(A, B), out = '', buf = '', added = 0;
+  function flush() { if (!buf) return; out += '{+' + buf + '+}'; buf = ''; }
+  ops.forEach(function (it) {
+    if (it.t === '=') { flush(); out += B[it.bj]; }
+    else if (it.t === '+') { buf += B[it.bj]; added += B[it.bj].replace(/\s/g, '').length; }
+  });
+  flush();
+  var afterChars = b.replace(/\s/g, '').length || 1;
+  if (added / afterChars > 0.85) return '{+' + b.trim() + '+}';
+  return out.replace(/\s+$/, '').replace(/^\s+/, '');
+}
+function dfSummary(hunks, nBlocks) {
+  var el = $('dfSummary');
+  if (!el) return;
+  var del = 0, add = 0;
+  hunks.forEach(function (h) { del += h.d.length; add += h.a.length; });
+  var h = '<div class="verdict"><span class="badge info">바뀐 곳 ' + hunks.length + '</span>' +
+    '<span class="badge danger">빼거나 고친 문장 ' + del + '</span><span class="badge ok">새 문장 ' + add + '</span>' +
+    '<span class="scan-sub">변경대비표 항목 ' + nBlocks + '개</span></div>';
+  var rows = hunks.slice(0, 20).map(function (h, i) {
+    return '<tr><td style="width:34px;text-align:center">' + (i + 1) + '</td><td class="mis">' +
+      (esc(h.d.join('\n')).replace(/\n/g, '<br>') || '&nbsp;') + '</td><td>' +
+      (esc(h.a.join('\n')).replace(/\n/g, '<br>') || '&nbsp;') + '</td></tr>';
+  }).join('');
+  if (rows) h += '<div class="xtab"><table><thead><tr><th>#</th><th>수정 전</th><th>수정 후</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  if (hunks.length > 20) h += '<div class="tinytxt" style="margin-top:6px">목록은 20곳까지 보여 줍니다. 나머지는 변경대비표 미리보기에서 확인하세요.</div>';
+  el.innerHTML = h;
+}
+function dfRun(append) {
+  var a = $('dfBefore') ? $('dfBefore').value : '';
+  var b = $('dfAfter') ? $('dfAfter').value : '';
+  if (!String(a).trim() || !String(b).trim()) { toast('수정 전·후 글자를 모두 붙여넣어 주세요', 'err'); return; }
+  var ig = !!($('dfIgnoreSpace') && $('dfIgnoreSpace').checked);
+  var A = dfSentences(a), B = dfSentences(b);
+  if (!A.length || !B.length) { toast('견줄 문장을 찾지 못했습니다', 'err'); return; }
+  var KA = A.map(function (x) { return ig ? x.replace(/\s+/g, '') : x; });
+  var KB = B.map(function (x) { return ig ? x.replace(/\s+/g, '') : x; });
+  if (KA.length * KB.length > 2500000) { toast('문서가 큽니다. 장(章)이나 절 단위로 나누어 비교해 주세요', 'err'); return; }
+  var ops = dfOps(KA, KB), hunks = [], cur = null, i;
+  for (i = 0; i < ops.length; i++) {
+    var it = ops[i];
+    if (it.t === '=') { if (cur) { hunks.push(cur); cur = null; } continue; }
+    if (!cur) cur = { d: [], a: [] };
+    if (it.t === '-') cur.d.push(A[it.ai]); else cur.a.push(B[it.bj]);
+  }
+  if (cur) hunks.push(cur);
+  var blocks = [];
+  hunks.forEach(function (h) {
+    var n = Math.min(h.d.length, h.a.length), k;
+    for (k = 0; k < n; k++) {
+      var mk = dfMark(h.d[k], h.a[k]);
+      if (mk) blocks.push({ section: '', page: '', before: h.d[k], after: mk, issue: '', reply: '' });
+    }
+    for (k = n; k < h.d.length; k++) blocks.push({ section: '', page: '', before: h.d[k], after: '', issue: '', reply: '' });
+    for (k = n; k < h.a.length; k++) blocks.push({ section: '', page: '', before: '', after: '{+' + h.a[k] + '+}', issue: '', reply: '' });
+  });
+  if (!blocks.length) { $('dfSummary').innerHTML = '<div class="verdict"><span class="badge ok">바뀐 문장 없음</span></div>'; toast('두 문서의 문장이 같습니다'); return; }
+  if (append) {
+    var keep = (AM.blocks || []).filter(function (x) { return x.section || x.page || x.before || x.after || x.issue || x.reply; });
+    AM.blocks = keep.concat(blocks);
+  } else {
+    AM.blocks = blocks;
+  }
+  amSave();
+  amRenderBlocks();
+  amRenderPreview();
+  dfSummary(hunks, blocks.length);
+  toast('변경대비표에 ' + blocks.length + '개 항목을 넣었습니다');
+}
+function dfClear() {
+  if ($('dfBefore')) $('dfBefore').value = '';
+  if ($('dfAfter')) $('dfAfter').value = '';
+  if ($('dfSummary')) $('dfSummary').innerHTML = '';
+}
+
+/* ============================== 3) 심의의견 2단 답변서 (Reply) =========== */
+var RP = { title: '', irb: '', date: '', doc: '', blocks: [] };
+var RP_KEY = 'irb_reply_v1';
+function rpBlank() { return { issue: '', reply: '', where: '' }; }
+function rpNorm() { if (!RP.blocks || !RP.blocks.length) RP.blocks = [rpBlank(), rpBlank()]; while (RP.blocks.length < 2) RP.blocks.push(rpBlank()); }
+function rpLoad() {
+  try {
+    var raw = localStorage.getItem(RP_KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && o.blocks) RP = { title: o.title || '', irb: o.irb || '', date: o.date || '', doc: o.doc || '', blocks: o.blocks };
+    }
+  } catch (e) {}
+  if (!RP.date) RP.date = todayStr();
+  rpNorm();
+}
+function rpSave() { try { localStorage.setItem(RP_KEY, JSON.stringify(RP)); } catch (e) {} }
+function rpSet(k, v) { RP[k] = v; rpSave(); rpRenderPreview(); }
+function rpBlockHtml(b, i) {
+  return '<div class="card">' +
+    '<div class="sec-head"><h2>의견 ' + (i + 1) + '</h2><div class="grow"></div>' +
+      (RP.blocks.length > 1 ? '<button type="button" class="btn tiny ghost" data-act="rp-del" data-i="' + i + '">삭제</button>' : '') +
+    '</div>' +
+    '<div class="field"><label>심의의견</label><textarea data-rp="issue" data-i="' + i + '" placeholder="심의결과 통지서의 의견 그대로">' + esc(b.issue) + '</textarea></div>' +
+    '<div class="field"><label>답변 및 수정내용</label><textarea data-rp="reply" data-i="' + i + '" placeholder="어떻게 고쳤는지와 근거를 적습니다">' + esc(b.reply) + '</textarea></div>' +
+    '<div class="field"><label>수정 위치 (선택)</label><input type="text" data-rp="where" data-i="' + i + '" value="' + esc(b.where) + '" placeholder="예: 연구계획서 4. 연구방법 p.7"></div>' +
+  '</div>';
+}
+function rpRenderBlocks() {
+  var el = $('rpBlocks');
+  if (!el) return;
+  el.innerHTML = RP.blocks.map(rpBlockHtml).join('');
+  if ($('rpTitle')) $('rpTitle').value = RP.title || '';
+  if ($('rpIrb')) $('rpIrb').value = RP.irb || '';
+  if ($('rpDate')) $('rpDate').value = RP.date || '';
+  if ($('rpDoc')) $('rpDoc').value = RP.doc || '';
+}
+function rpHasRows() { return (RP.blocks || []).some(function (b) { return b.issue || b.reply || b.where; }); }
+function rpTableRows() {
+  var out = '', n = 0;
+  RP.blocks.forEach(function (b) {
+    if (!(b.issue || b.reply || b.where)) return;
+    n++;
+    out += '<tr><td class="rp-num">' + n + '</td>' +
+      '<td>' + (esc(b.issue).replace(/\n/g, '<br>') || '&nbsp;') + '</td>' +
+      '<td>' + (esc(b.reply).replace(/\n/g, '<br>') || '&nbsp;') +
+      (b.where ? '<div class="rp-where">수정 위치: ' + esc(b.where) + '</div>' : '') + '</td></tr>';
+  });
+  return out;
+}
+function rpRenderPreview() {
+  var el = $('rpPreview');
+  if (!el) return;
+  var rows = rpTableRows();
+  el.innerHTML = '<div class="am-title">심의의견 답변서</div>' +
+    '<div class="am-proj">연구제목: ' + (esc(RP.title) || '<span class="am-ph">(연구제목)</span>') + '</div>' +
+    '<div class="am-proj">IRB 접수·승인번호: ' + (esc(RP.irb) || '<span class="am-ph">(번호)</span>') +
+      '  ·  제출일: ' + (esc(RP.date) || '<span class="am-ph">(제출일)</span>') +
+      (RP.doc ? '  ·  ' + esc(RP.doc) : '') + '</div>' +
+    '<table class="am-tbl rp-tbl"><colgroup><col style="width:7%"><col style="width:44%"><col style="width:49%"></colgroup>' +
+    '<thead><tr><th>연번</th><th>심의의견</th><th>답변 및 수정내용</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="3" class="am-note">심의의견을 넣으면 여기에 그대로 미리보기가 나옵니다.</td></tr>') +
+    '</tbody></table>';
+}
+function rpAddBlock() { RP.blocks.push(rpBlank()); rpSave(); rpRenderBlocks(); rpRenderPreview(); }
+function rpDelBlock(i) {
+  RP.blocks.splice(i, 1);
+  if (!RP.blocks.length) RP.blocks.push(rpBlank());
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+}
+function rpFillSample() {
+  RP.title = RP.title || '연구제목을 입력하세요';
+  RP.irb = RP.irb || 'DEUONP_HBDT_01_EXP';
+  RP.date = RP.date || todayStr();
+  RP.doc = RP.doc || '보완답변서 1차';
+  RP.blocks = [
+    { issue: '대상자 연령 기준이 신청서와 연구계획서에서 다릅니다.', reply: '연구계획서 4장 2항의 기준을 신청서와 같은 만 65세로 수정했습니다.', where: '연구계획서 4. 연구방법 p.7' },
+    { issue: '동의서에 개인정보 보유기간이 빠져 있습니다.', reply: '피험자 설명문 및 동의서에 개인정보 보유기간(연구종료 후 3년)을 추가했습니다.', where: '동의서 p.2' }
+  ];
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+  toast('예시를 채웠습니다. 그대로 고쳐 쓰세요');
+}
+function rpClear() {
+  if (!confirm('입력한 답변서를 모두 지울까요?')) return;
+  RP = { title: '', irb: '', date: todayStr(), doc: '', blocks: [rpBlank(), rpBlank()] };
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+}
+function rpFromAmend() {
+  var src = (AM.blocks || []).filter(function (b) { return (b.issue || b.reply); });
+  if (!src.length) { toast('변경대비표에 [시정 사항]·[연구자 의견]이 없습니다', 'err'); return; }
+  if (!RP.title && AM.title) RP.title = AM.title;
+  RP.blocks = src.map(function (b) {
+    return { issue: b.issue || '', reply: b.reply || '', where: [b.section, b.page].filter(Boolean).join(' ') };
+  });
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+  toast('변경대비표에서 ' + src.length + '개 항목을 가져왔습니다');
+}
+function rpSplitPaste(txt) {
+  var t = String(txt == null ? '' : txt).replace(/\r\n?/g, '\n').trim();
+  if (!t) return [];
+  var marker = /^\s*(?:[①-⑳]|\d{1,2}[.)]|[가-힣][.)]|[-•*▪◦])\s*/;
+  var lines = t.split('\n'), items = [], cur = [], started = false;
+  function flush() { var v = cur.join('\n').trim(); if (v) items.push(v); cur = []; }
+  lines.forEach(function (l) {
+    if (marker.test(l) && l.trim().length > 1) { if (started) flush(); started = true; cur.push(l.replace(marker, '')); }
+    else if (!l.trim()) { if (started) flush(); }
+    else { cur.push(l); started = true; }
+  });
+  flush();
+  if (!items.length) items = [t];
+  return items;
+}
+function rpSplit() {
+  var txt = $('rpPaste') ? $('rpPaste').value : '';
+  if (!String(txt).trim()) { toast('심의결과 통지서의 의견을 붙여넣어 주세요', 'err'); return; }
+  var items = rpSplitPaste(txt).slice(0, 40);
+  if (!items.length) { toast('나눌 항목을 찾지 못했습니다', 'err'); return; }
+  RP.blocks = items.map(function (x) { return { issue: x, reply: '', where: '' }; });
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+  toast(items.length + '개 항목으로 나눴습니다 — 답변을 채워 주세요');
+}
+function rpPlainText() {
+  var lines = ['심의의견 답변서', '연구제목: ' + (RP.title || ''), 'IRB 접수·승인번호: ' + (RP.irb || '') + ' / 제출일: ' + (RP.date || '')];
+  var n = 0;
+  RP.blocks.forEach(function (b) {
+    if (!(b.issue || b.reply || b.where)) return;
+    n++;
+    lines.push('[' + n + '] 심의의견: ' + (b.issue || ''));
+    lines.push('    답변: ' + (b.reply || ''));
+    if (b.where) lines.push('    수정 위치: ' + b.where);
+  });
+  return lines.join('\n');
+}
+function rpStandaloneHtml() {
+  var rows = '', n = 0;
+  RP.blocks.forEach(function (b) {
+    if (!(b.issue || b.reply || b.where)) return;
+    n++;
+    rows += '<tr><td style="border:1px solid #333;padding:4px 6px;text-align:center">' + n + '</td>' +
+      '<td style="border:1px solid #333;padding:4px 6px;vertical-align:top">' + (esc(b.issue).replace(/\n/g, '<br>') || '&nbsp;') + '</td>' +
+      '<td style="border:1px solid #333;padding:4px 6px;vertical-align:top">' + (esc(b.reply).replace(/\n/g, '<br>') || '&nbsp;') +
+      (b.where ? '<div style="font-size:8.5pt;color:#444;border-top:1px dashed #bbb;margin-top:4px;padding-top:3px">수정 위치: ' + esc(b.where) + '</div>' : '') + '</td></tr>';
+  });
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>심의의견 답변서</title>' +
+    '<style>@page{size:A4 portrait;margin:15mm}' +
+    'body{font-family:"맑은 고딕","Malgun Gothic",sans-serif;font-size:10pt;margin:15mm;color:#000}' +
+    'h1{font-size:16pt;text-align:center;margin:0 0 6pt;letter-spacing:2pt}' +
+    '.proj{font-size:10.5pt;margin:0 0 3pt}' +
+    'table{border-collapse:collapse;width:100%;table-layout:fixed}' +
+    'th{border:1px solid #333;padding:5px 6px;font-size:9.5pt;background:#f2f2f2}' +
+    'td{font-size:9.5pt;line-height:1.45}</style></head><body>' +
+    '<h1>심의의견 답변서</h1>' +
+    '<div class="proj">연구제목: ' + esc(RP.title) + '</div>' +
+    '<div class="proj">IRB 접수·승인번호: ' + esc(RP.irb) + ' / 제출일: ' + esc(RP.date) + (RP.doc ? ' / ' + esc(RP.doc) : '') + '</div>' +
+    '<table><colgroup><col style="width:7%"><col style="width:44%"><col style="width:49%"></colgroup>' +
+    '<thead><tr><th>연번</th><th>심의의견</th><th>답변 및 수정내용</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+}
+function rpCopy() {
+  if (!rpHasRows()) { toast('먼저 심의의견을 입력하세요', 'err'); return; }
+  v5CopyRich(rpStandaloneHtml(), rpPlainText(), '표를 복사했습니다 — 한글에 그대로 붙여넣으세요');
+}
+function rpDocxXml() {
+  var COL = [700, 3400, 4900], TW = 9000;
+  var W = ' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  var body = '';
+  body += amDocPara('심의의견 답변서', { align: 'center', bold: true, size: 32, before: 0, after: 160 });
+  body += amDocPara('연구제목: ' + (RP.title || ''), { size: 21, after: 40 });
+  body += amDocPara('IRB 접수·승인번호: ' + (RP.irb || '') + '    제출일: ' + (RP.date || ''), { size: 19, after: 40 });
+  if (RP.doc) body += amDocPara(RP.doc, { size: 18, after: 100 });
+  body += '<w:tbl><w:tblPr><w:tblW w:w="' + TW + '" w:type="dxa"/><w:tblLayout w:type="fixed"/>' +
+    '<w:tblBorders><w:top w:val="single" w:sz="6" w:color="333333"/><w:left w:val="single" w:sz="6" w:color="333333"/>' +
+    '<w:bottom w:val="single" w:sz="6" w:color="333333"/><w:right w:val="single" w:sz="6" w:color="333333"/>' +
+    '<w:insideH w:val="single" w:sz="4" w:color="666666"/><w:insideV w:val="single" w:sz="4" w:color="666666"/></w:tblBorders></w:tblPr>' +
+    '<w:tblGrid>' + COL.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
+    '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' +
+    ['연번', '심의의견', '답변 및 수정내용'].map(function (h, i) {
+      return amDocCell(amDocPara(h, { align: 'center', bold: true, size: 19, after: 0 }), COL[i], { shade: 'F2F2F2', valign: 'center' });
+    }).join('') + '</w:tr>';
+  var n = 0;
+  RP.blocks.forEach(function (b) {
+    if (!(b.issue || b.reply || b.where)) return;
+    n++;
+    body += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' +
+      amDocCell(amDocPara(String(n), { align: 'center', size: 19, after: 0 }), COL[0]) +
+      amDocCell(amDocPara(b.issue, { size: 19, after: 0 }), COL[1]) +
+      amDocCell(amDocPara(b.reply, { size: 19, after: 0 }) + (b.where ? amDocPara('수정 위치: ' + b.where, { size: 16, after: 0 }) : ''), COL[2]) +
+      '</w:tr>';
+  });
+  body += '</w:tbl>';
+  body += '<w:p><w:pPr><w:spacing w:before="260" w:after="0"/></w:pPr>' +
+    amDocRun('위와 같이 답변합니다.', '', false, 19) + '</w:p>';
+  body += '<w:p><w:pPr><w:spacing w:before="180" w:after="0"/></w:pPr>' +
+    amDocRun('제출일: ' + (RP.date || '____년 __월 __일') + '        연구책임자: ____________ (인)', '', false, 19) + '</w:p>';
+  body += '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document' + W + '><w:body>' + body + '</w:body></w:document>';
+}
+function rpDocxBytes() {
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '</Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+  return amZip([
+    { name: '[Content_Types].xml', data: amUtf8(ct) },
+    { name: '_rels/.rels', data: amUtf8(rels) },
+    { name: 'word/document.xml', data: amUtf8(rpDocxXml()) }
+  ]);
+}
+function rpDownloadDocx() {
+  if (!rpHasRows()) { toast('먼저 심의의견을 입력하세요', 'err'); return; }
+  var blob = new Blob([rpDocxBytes()], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  if (downloadBlob(blob, '심의답변서_' + v5Stamp() + '.docx')) toast('DOCX 파일을 저장했습니다 — 한글/워드에서 열어 확인하세요');
+}
+function fillRpStudy() {
+  var sel = $('rpStudy');
+  if (!sel) return;
+  v5FillSelect(sel, S.studies || [], sel.value, '과제에서 채우기');
+}
+function rpFillStudy() {
+  var sel = $('rpStudy');
+  var s = sel && sel.value ? findStudy(sel.value) : null;
+  if (!s) return;
+  RP.title = s.title || RP.title;
+  RP.irb = s.irb_number || RP.irb;
+  rpSave(); rpRenderBlocks(); rpRenderPreview();
+  toast('과제 정보로 제목·승인번호를 채웠습니다');
+}
+
+/* ============================ 4) 제출 서류 무결성 검사 (Submission) ===== */
+var SUB_DOCS = [
+  { key: 'plan', name: '연구계획서', keys: ['계획서', '연구계획'], req: true },
+  { key: 'icf', name: '피험자 설명문·동의서', keys: ['동의서', '설명문', 'icf'], req: true },
+  { key: 'crf', name: '증례기록지(CRF)', keys: ['증례기록', '사례기록', 'crf'], req: true },
+  { key: 'app', name: '연구심의 신청서', keys: ['신청서', '심의신청'], req: true },
+  { key: 'pledge', name: '연구자 서약서', keys: ['서약서'], req: true },
+  { key: 'privacy', name: '개인정보 수집·이용 동의', keys: ['개인정보'], req: true },
+  { key: 'cert', name: '교육 수료증', keys: ['수료증', '이수증'], req: true },
+  { key: 'amend', name: '변경대비표', keys: ['대비표', '변경대'], req: false, whenChange: true },
+  { key: 'ads', name: '피험자 모집 광고문', keys: ['광고', '모집문', '포스터'], req: false },
+  { key: 'report', name: '중간·결과보고서', keys: ['보고서'], req: false }
+];
+function subVerList(s) {
+  var out = [], m, re = /(?:^|[^A-Za-z])(?:ver|버전|v)\.?\s*([0-9]+(?:\.[0-9]+)*)/gi, t = String(s == null ? '' : s);
+  while ((m = re.exec(t))) out.push(m[1]);
+  return out;
+}
+function subVerOf(s) { var v = subVerList(s); return v.length ? v[0] : ''; }
+function subGrams(s) { var t = v5Norm(s), out = {}, i; for (i = 0; i < t.length - 1; i++) out[t.substr(i, 2)] = 1; return out; }
+function subCover(a, b) {
+  var A = subGrams(a), total = 0, hit = 0, nb = v5Norm(b);
+  for (var k in A) { total++; if (nb.indexOf(k) >= 0) hit++; }
+  return total ? hit / total : 0;
+}
+function subRowAdd(rows, state, name, detail, files) {
+  rows.push({ state: state, name: name, detail: detail || '', files: files || [] });
+}
+function subMetaCheck(rows, s) {
+  var approved = /승인|진행/.test(s.status || '');
+  if (!s.pi) subRowAdd(rows, 'miss', '연구책임자 미기재', '신청서·통지서에 그대로 쓰이는 값입니다. 과제 정보를 채워 주세요.');
+  else subRowAdd(rows, 'ok', '연구책임자 — ' + s.pi, '');
+  if (!s.title) subRowAdd(rows, 'miss', '연구과제명 미기재', '문서와 대조할 기준이 없습니다.');
+  else subRowAdd(rows, 'ok', '연구과제명 등록됨', '');
+  if (!s.version) subRowAdd(rows, 'opt', '문서 버전 미기재', '버전을 넣으면 파일명·문서 글자와 자동 대조합니다.');
+  else subRowAdd(rows, 'ok', '문서 버전 — ' + s.version, '');
+  var ap = s.approval_date || '', ex = s.expiry_date || '';
+  if (!ap) subRowAdd(rows, approved ? 'miss' : 'opt', '승인일 미기재', approved ? '승인·진행 상태인데 승인일이 비어 있습니다.' : '');
+  else if (ex && ex < ap) subRowAdd(rows, 'miss', '승인 만료일이 승인일보다 빠릅니다', ap + ' → ' + ex);
+  else subRowAdd(rows, 'ok', '승인일·만료일', ap + (ex ? ' ~ ' + ex : ''));
+  if (s.cr && s.cr.days !== null && s.cr.days !== undefined) {
+    if (s.cr.days < 0) subRowAdd(rows, 'miss', '지속심의 기한이 지났습니다', s.cr.due + ' (' + s.cr.label + ') — 지속심의 서류를 냈는지 확인하세요.');
+    else if (s.cr.days <= 30) subRowAdd(rows, 'opt', '지속심의 임박 · D-' + s.cr.days, s.cr.due + ' — 서류를 미리 준비하세요.');
+    else subRowAdd(rows, 'ok', '지속심의 D-' + s.cr.days, s.cr.due);
+  }
+  if (!s.irb_number) subRowAdd(rows, 'opt', 'IRB 승인번호 미기재', approved ? '승인 후 번호를 넣으면 문서 대조에 씁니다.' : '');
+  else subRowAdd(rows, 'ok', 'IRB 승인번호 — ' + s.irb_number, '');
+  if (!s.target_n) subRowAdd(rows, 'opt', '대상자 수 미기재', '');
+  if (s.open_actions) subRowAdd(rows, 'miss', '미완료 보완 ' + s.open_actions + '건', '제출 전에 보완 이력을 모두 닫아 주세요.');
+  var people = [], seen = {};
+  [s.pi].concat(String(s.researchers || '').split(',')).forEach(function (n) {
+    n = String(n || '').trim();
+    if (n && !seen[n]) { seen[n] = 1; people.push(n); }
+  });
+  var certs = certsOf();
+  people.forEach(function (nm) {
+    var mine = certs.filter(function (c) { return c && c.name === nm; });
+    if (!mine.length) { subRowAdd(rows, 'miss', nm + ' 수료증 없음', 'IRB 제출 세트에는 연구진 전원의 교육이수증이 필요합니다.'); return; }
+    var pick = mine[0];
+    mine.forEach(function (c) { if (String(c.expiry_date || '') > String(pick.expiry_date || '')) pick = c; });
+    var cs = pick.status || {}, edu = pick.education || '수료증';
+    if (cs.state === 'valid') subRowAdd(rows, 'ok', nm + ' 수료증 유효', edu + ' · 만료 ' + (pick.expiry_date || '-'));
+    else if (cs.state === 'soon') subRowAdd(rows, 'opt', nm + ' 수료증 만료임박', edu + ' · 만료 ' + (pick.expiry_date || '-') + ' — 제출 전 재이수하세요.');
+    else if (cs.state === 'expired') subRowAdd(rows, 'miss', nm + ' 수료증 만료', edu + ' · 만료 ' + (pick.expiry_date || '-') + ' — 재이수 후 제출하세요.');
+    else subRowAdd(rows, 'opt', nm + ' 수료증 만료일 미기재', edu + ' — 만료일을 넣어 주세요.');
+  });
+}
+function subTextCheck(rows, s, text) {
+  var nt = v5Norm(text);
+  if (s.title) {
+    if (nt.indexOf(v5Norm(s.title)) >= 0) subRowAdd(rows, 'ok', '문서에 연구과제명이 그대로 있음', '');
+    else {
+      var cov = subCover(s.title, text);
+      if (cov >= 0.9) subRowAdd(rows, 'ok', '문서에 연구과제명이 있음', '글자 일치 ' + Math.round(cov * 100) + '%');
+      else if (cov >= 0.6) subRowAdd(rows, 'opt', '문서의 연구과제명 표현이 등록 정보와 다릅니다', '글자 일치 ' + Math.round(cov * 100) + '% — 신청서·통지서 표기를 맞춰 주세요.');
+      else subRowAdd(rows, 'miss', '문서에서 연구과제명을 찾지 못했습니다', '등록: ' + v5Cut(s.title, 60));
+    }
+  }
+  if (s.pi) {
+    if (nt.indexOf(v5Norm(s.pi)) >= 0) subRowAdd(rows, 'ok', '문서에 책임연구자 이름이 있음', '');
+    else subRowAdd(rows, 'miss', '문서에 책임연구자 이름(' + s.pi + ')이 없습니다', '다른 이름으로 적혔는지 확인하세요.');
+  }
+  if (s.irb_number) {
+    if (nt.indexOf(v5Norm(s.irb_number)) >= 0) subRowAdd(rows, 'ok', '문서에 IRB 승인번호가 있음', '');
+    else subRowAdd(rows, 'opt', '문서에 IRB 승인번호가 없습니다', '등록: ' + s.irb_number + ' — 승인 전 문서면 해당 없음입니다.');
+  }
+  var vers = subVerList(text).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+  if (s.version) {
+    var sv = subVerOf(s.version);
+    if (!vers.length) subRowAdd(rows, 'opt', '문서에 버전 표기가 없습니다', '등록 버전: ' + s.version);
+    else if (sv && vers.indexOf(sv) < 0) subRowAdd(rows, 'miss', '버전 번호가 등록 정보와 다릅니다', '문서: Ver ' + vers.join(', ') + ' / 등록: ' + s.version);
+    else subRowAdd(rows, 'ok', '버전 번호 일치', 'Ver ' + sv);
+  }
+  if (vers.length > 1) subRowAdd(rows, 'opt', '문서 안에 버전 표기가 ' + vers.length + '가지', 'Ver ' + vers.join(', ') + ' — 한 문서 안에서는 하나로 맞춰 주세요.');
+  if (s.approval_date) {
+    var y = s.approval_date.slice(0, 4), mo = String(Number(s.approval_date.slice(5, 7))), dd = String(Number(s.approval_date.slice(8, 10)));
+    var forms = [s.approval_date, y + '.' + ('0' + mo).slice(-2) + '.' + ('0' + dd).slice(-2), y + '년 ' + mo + '월 ' + dd + '일'];
+    if (/승인일/.test(text)) {
+      var hit = forms.some(function (f) { return v5Norm(text).indexOf(v5Norm(f)) >= 0; });
+      if (hit) subRowAdd(rows, 'ok', '문서의 승인일이 등록 정보와 일치', s.approval_date);
+      else subRowAdd(rows, 'opt', '문서의 승인일 표기가 등록 정보와 다릅니다', '등록: ' + s.approval_date);
+    }
+  }
+}
+function subFileCheck(rows, s, filesText) {
+  var files = String(filesText || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!files.length) return;
+  var isChange = /변경/.test(s.review_type || '');
+  var lower = files.map(function (f) { return f.toLowerCase(); });
+  SUB_DOCS.forEach(function (d) {
+    var hits = [];
+    files.forEach(function (f, i) {
+      for (var k = 0; k < d.keys.length; k++) { if (lower[i].indexOf(d.keys[k]) >= 0) { hits.push(f); return; } }
+    });
+    var need = d.req || (d.whenChange && isChange);
+    if (hits.length) {
+      var vs = {};
+      hits.forEach(function (f) { var v = subVerOf(f); if (v) vs[v] = 1; });
+      var vkeys = Object.keys(vs);
+      if (vkeys.length > 1) subRowAdd(rows, 'miss', d.name + ' 버전이 섞여 있습니다', '최종본만 남기세요: Ver ' + vkeys.join(', '), hits);
+      else subRowAdd(rows, 'ok', d.name, vkeys.length ? 'Ver ' + vkeys[0] : '', hits);
+    } else if (need) {
+      subRowAdd(rows, 'miss', d.name + ' 없음', d.whenChange && isChange ? '변경심의에는 변경대비표가 필요합니다.' : '제출 세트에서 이 서류를 찾지 못했습니다.');
+    } else {
+      subRowAdd(rows, 'opt', d.name + ' (해당 시)', '없어도 되는 서류입니다.');
+    }
+  });
+}
+function subRender(s, rows) {
+  var el = $('subOut');
+  if (!el) return;
+  var miss = 0, opt = 0, ok = 0;
+  rows.forEach(function (r) { if (r.state === 'miss') miss++; else if (r.state === 'opt') opt++; else ok++; });
+  var v = miss ? ['danger', '보완 필요'] : (opt ? ['warn', '확인 필요'] : ['ok', '제출 가능']);
+  var order = { miss: 0, opt: 1, ok: 2 };
+  var sorted = rows.slice().sort(function (a, b) { return order[a.state] - order[b.state]; });
+  var h = '<div class="scan-head"><b>' + esc(s.study_id + ' · ' + (s.short_name || v5Cut(s.title, 30))) + '</b>' +
+    '<span class="badge ' + v[0] + '">' + v[1] + '</span>' +
+    '<span class="scan-sub">보완 ' + miss + ' · 확인 ' + opt + ' · 통과 ' + ok + '</span></div>';
+  h += sorted.map(function (r) {
+    var mark = r.state === 'ok' ? '✓' : (r.state === 'miss' ? '✗' : '–');
+    return '<div class="chk-row ' + (r.state === 'ok' ? 'ok' : (r.state === 'miss' ? 'miss' : 'opt')) + '">' +
+      '<span class="chk-mark">' + mark + '</span><div class="chk-main">' +
+      '<div class="chk-name">' + esc(r.name) + '</div>' +
+      (r.detail ? '<div class="tinytxt">' + esc(r.detail) + '</div>' : '') +
+      (r.files.length ? '<div class="chk-files">' + esc(r.files.join(' · ')) + '</div>' : '') +
+      '</div></div>';
+  }).join('');
+  el.innerHTML = h;
+}
+function subRun() {
+  var id = $('subStudy') ? $('subStudy').value : '';
+  if (!id) { toast('과제를 고르세요', 'err'); return; }
+  var s = findStudy(id);
+  if (!s) { toast('과제를 찾지 못했습니다', 'err'); return; }
+  var rows = [];
+  subMetaCheck(rows, s);
+  var text = $('subText') ? $('subText').value : '';
+  if (String(text).trim()) subTextCheck(rows, s, text);
+  else subRowAdd(rows, 'opt', '문서 글자 대조는 하지 않았습니다', '문서 글자를 붙여넣으면 제목·책임연구자·버전·승인일까지 봅니다.');
+  var files = $('subFiles') ? $('subFiles').value : '';
+  if (String(files).trim()) subFileCheck(rows, s, files);
+  else subRowAdd(rows, 'opt', '파일명 대조는 하지 않았습니다', '과제 폴더의 파일 이름을 붙여넣으면 필수 서류 누락을 찾습니다.');
+  subRender(s, rows);
+}
+function fillSubStudy() {
+  var sel = $('subStudy');
+  if (!sel) return;
+  v5FillSelect(sel, S.studies || [], sel.value, '과제 고르기');
+}
+
+/* ---- v5 이벤트 ---- */
+if ($('btnDiffRun')) $('btnDiffRun').addEventListener('click', function () { dfRun(false); });
+if ($('btnDiffAppend')) $('btnDiffAppend').addEventListener('click', function () { dfRun(true); });
+if ($('btnDiffClear')) $('btnDiffClear').addEventListener('click', dfClear);
+if ($('hwpLink')) $('hwpLink').addEventListener('input', hwpParseHint);
+if ($('btnHwpOpen')) $('btnHwpOpen').addEventListener('click', hwpOpenLink);
+if ($('btnHwpClear')) $('btnHwpClear').addEventListener('click', function () { $('hwpLink').value = ''; hwpParseHint(); });
+if ($('hwpStudy')) $('hwpStudy').addEventListener('change', renderHwpStudy);
+if ($('rpStudy')) $('rpStudy').addEventListener('change', rpFillStudy);
+['rpTitle', 'rpIrb', 'rpDate', 'rpDoc'].forEach(function (id) {
+  var map = { rpTitle: 'title', rpIrb: 'irb', rpDate: 'date', rpDoc: 'doc' };
+  if ($(id)) $(id).addEventListener('input', function () { rpSet(map[id], this.value); });
+});
+if ($('btnRpAdd')) $('btnRpAdd').addEventListener('click', rpAddBlock);
+if ($('btnRpSample')) $('btnRpSample').addEventListener('click', rpFillSample);
+if ($('btnRpClear')) $('btnRpClear').addEventListener('click', rpClear);
+if ($('btnRpFromAmend')) $('btnRpFromAmend').addEventListener('click', rpFromAmend);
+if ($('btnRpSplit')) $('btnRpSplit').addEventListener('click', rpSplit);
+if ($('btnRpCopy')) $('btnRpCopy').addEventListener('click', rpCopy);
+if ($('btnRpDocx')) $('btnRpDocx').addEventListener('click', rpDownloadDocx);
+if ($('btnSubRun')) $('btnSubRun').addEventListener('click', subRun);
+if ($('btnSubClear')) $('btnSubClear').addEventListener('click', function () { $('subText').value = ''; $('subFiles').value = ''; $('subOut').innerHTML = ''; });
+if ($('subStudy')) $('subStudy').addEventListener('change', function () { $('subOut').innerHTML = ''; });
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (!t || !t.getAttribute) return;
+  var k = t.getAttribute('data-rp');
+  if (!k) return;
+  var i = Number(t.getAttribute('data-i'));
+  if (!RP.blocks[i]) return;
+  RP.blocks[i][k] = t.value;
+  rpSave();
+  rpRenderPreview();
+});
+rpLoad();
+rpRenderBlocks();
+rpRenderPreview();
 
 /* ============================================================ 스파크 ==== */
 (function () {
